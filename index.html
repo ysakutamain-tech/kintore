@@ -1,0 +1,2662 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="筋トレ記録">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1115">
+<meta name="robots" content="noindex">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>筋トレ記録</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#1a1d24; --panel2:#232730; --line:#2e333d;
+    --txt:#eef1f6; --sub:#9aa3b2; --accent:#4f8cff; --accent2:#34d399;
+    --warn:#fbbf24; --danger:#f87171; --purple:#a78bfa; --radius:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  body{padding-bottom:88px; max-width:560px; margin:0 auto; min-height:100vh;}
+  h1,h2,h3{margin:0;}
+  .screen{display:none; padding:16px;}
+  .screen.active{display:block;}
+  .topbar{position:sticky; top:0; background:linear-gradient(180deg,var(--bg),rgba(15,17,21,.85));
+    backdrop-filter:blur(6px); padding:14px 16px 8px; z-index:5;}
+  .topbar h1{font-size:20px; letter-spacing:.02em;}
+  .topbar .sub{color:var(--sub); font-size:12px; margin-top:2px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; margin-bottom:12px;}
+  .row{display:flex; align-items:center; gap:10px;}
+  .between{justify-content:space-between;}
+  .muted{color:var(--sub);} .small{font-size:12px;}
+  .pill{display:inline-block; background:var(--panel2); border:1px solid var(--line);
+    color:var(--sub); border-radius:999px; padding:3px 10px; font-size:12px;}
+  button{font-family:inherit; cursor:pointer; border:none; border-radius:12px; font-size:15px;}
+  .btn{background:var(--accent); color:#fff; padding:13px 16px; font-weight:600; width:100%;}
+  .btn.green{background:var(--accent2); color:#06281d;}
+  .btn.purple{background:var(--purple); color:#1c1340;}
+  .btn.ghost{background:var(--panel2); color:var(--txt); border:1px solid var(--line);}
+  .btn.warn{background:var(--warn); color:#3a2a00;}
+  .btn.sm{width:auto; padding:9px 13px; font-size:14px;}
+  .btn.danger{background:transparent; color:var(--danger); border:1px solid var(--danger);}
+  input,select,textarea{font-family:inherit; font-size:16px; background:var(--panel2);
+    color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:11px; width:100%;}
+  textarea{min-height:60px; resize:vertical;}
+  label.fld{display:block; margin:10px 0 4px; font-size:13px; color:var(--sub);}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .grid4{display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:6px;}
+  .tabs{position:fixed; bottom:0; left:0; right:0; max-width:560px; margin:0 auto;
+    background:var(--panel); border-top:1px solid var(--line);
+    display:grid; grid-template-columns:repeat(5,1fr); padding:8px 4px calc(8px + env(safe-area-inset-bottom));}
+  .tab{background:none; color:var(--sub); display:flex; flex-direction:column; align-items:center;
+    gap:3px; font-size:10.5px; padding:4px 2px;}
+  .tab.active{color:var(--accent);}
+  .tab .ico{font-size:19px;}
+  .done-badge{color:var(--accent2); font-size:13px;}
+  .guide-wrap{text-align:center; padding:8px 0 4px;}
+  .phase{font-size:36px; font-weight:800; margin:6px 0; letter-spacing:.04em;}
+  .count{font-size:62px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1;}
+  .bar-track{height:16px; background:var(--panel2); border-radius:999px; overflow:hidden; margin:14px 0;}
+  .bar-fill{height:100%; width:0%; background:var(--accent); transition:width .1s linear;}
+  .repline{font-size:15px; color:var(--sub); margin-top:4px;}
+  .big-timer{font-size:70px; font-weight:800; text-align:center; font-variant-numeric:tabular-nums;}
+  .center{text-align:center;}
+  .phase-eccentric{color:#ff9f6b;} .phase-bottom{color:#fbbf24;}
+  .phase-concentric{color:#4f8cff;} .phase-top{color:#34d399;} .phase-hold{color:#a78bfa;}
+  .seg{display:flex; gap:6px; margin-top:4px;}
+  .seg button{flex:1; background:var(--panel2); color:var(--sub); border:1px solid var(--line); padding:9px;}
+  .seg button.on{background:var(--accent); color:#fff;}
+  .hint{font-size:12px; color:var(--sub); line-height:1.6;}
+  hr{border:none; border-top:1px solid var(--line); margin:12px 0;}
+  .rpe-row{display:grid; grid-template-columns:repeat(5,1fr); gap:6px;}
+  .rpe-row.b2{margin-top:6px;}
+  .rpe-row button{background:var(--panel2); border:1px solid var(--line); color:var(--txt); padding:10px 0;}
+  .rpe-row button.on{background:var(--accent); color:#fff;}
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:20; padding:18px;}
+  .modal-bg.show{display:flex;}
+  .modal{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px; width:100%; max-width:420px; max-height:90vh; overflow:auto;}
+  .sec-h{font-size:13px; color:var(--purple); font-weight:700; margin:14px 0 4px; letter-spacing:.04em;}
+  /* モード切替（AI自動 / マニュアル） */
+  .modeseg{display:flex; gap:6px; margin-bottom:12px;}
+  .modeseg button{flex:1; background:var(--panel2); color:var(--sub); border:1px solid var(--line); padding:11px; border-radius:12px; font-weight:700; font-size:14px;}
+  .modeseg button.on{background:var(--accent); color:#fff; border-color:var(--accent);}
+  /* 部位サブタブ（横スクロール） */
+  .subtabs{display:flex; gap:7px; overflow-x:auto; padding:2px 0 10px; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+  .subtabs::-webkit-scrollbar{display:none;}
+  .subtab{flex:0 0 auto; background:var(--panel2); color:var(--sub); border:1px solid var(--line); border-radius:999px; padding:8px 14px; font-size:13px; font-weight:600; white-space:nowrap;}
+  .subtab.on{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .subtab .cnt{opacity:.7; font-size:11px; margin-left:3px;}
+  /* 今日のメニュー（順序付き） */
+  .stepitem{display:flex; align-items:center; gap:11px; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:var(--panel); margin-bottom:8px;}
+  .stepitem.done{opacity:.55;}
+  .stepitem.cur{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+  .stepnum{flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--panel2); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--sub);}
+  .stepitem.done .stepnum{background:var(--accent2); color:#06281d; border-color:var(--accent2);}
+  .stepitem.cur .stepnum{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .stepbody{flex:1; min-width:0;}
+  .stepbody .nm{font-weight:700; font-size:15px;}
+  /* ランナー進捗ヘッダ */
+  .runbar{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:10px;}
+  .runbar .rt{font-size:12px; color:var(--sub);}
+  .runbar .rn{font-weight:700; font-size:15px; margin-top:2px;}
+  .runbar .rprog{height:6px; background:var(--bg); border-radius:999px; overflow:hidden; margin-top:8px;}
+  .runbar .rprog>div{height:100%; background:var(--accent); transition:width .3s;}
+  /* 疲労度スケール */
+  .fatgrid{display:grid; grid-template-columns:96px 1fr; gap:8px 10px; align-items:center; margin-top:6px;}
+  .fatgrid .plabel{font-size:14px;}
+  .fatseg{display:flex; gap:5px;}
+  .fatseg button{flex:1; background:var(--panel2); color:var(--sub); border:1px solid var(--line); border-radius:9px; padding:8px 0; font-size:12px; font-weight:600;}
+  .fatseg button.f0.on{background:var(--accent2); color:#06281d; border-color:var(--accent2);}
+  .fatseg button.f1.on{background:#a3e635; color:#1a2e05; border-color:#a3e635;}
+  .fatseg button.f2.on{background:var(--warn); color:#3a2a00; border-color:var(--warn);}
+  .fatseg button.f3.on{background:var(--danger); color:#3a0000; border-color:var(--danger);}
+  .readybadge{display:inline-block; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700;}
+
+/* v0.4: ストレッチの手順表示 */
+.howto ol{margin:8px 0 0 0; padding-left:20px}
+.howto li{margin:5px 0; line-height:1.55; font-size:14.5px}
+.steps-note{margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(248,113,113,.10); border:1px solid rgba(248,113,113,.35); color:#fca5a5; font-size:13px; line-height:1.5}
+.linkbtn{display:block; text-align:center; text-decoration:none; margin-top:10px; line-height:38px}
+textarea{width:100%; background:var(--card2,#171a21); color:var(--fg,#e8eaee); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:15px; font-family:inherit}
+/* v0.7.2：スマホを横にしたとき（縦の画面には効かない）。カウントは左、記録は右に並べ、スクロールせずに全部見えるようにする */
+.landonly{display:none;}
+@media (orientation:landscape) and (max-height:520px){
+  :root{--sl:max(12px,env(safe-area-inset-left),var(--notch,0px)); --sr:max(12px,env(safe-area-inset-right),var(--notch,0px)); --sb:env(safe-area-inset-bottom,0px);
+    --p:clamp(5px,calc((100vh - 270px)/12),13px);
+    --cnt:clamp(54px,min(calc(100vh - 190px - var(--p)*2 - var(--sb)),17vw),150px);}
+  body{padding-bottom:calc(46px + var(--sb));}
+  .topbar{position:static; padding:8px 0 4px; background:none; backdrop-filter:none;}
+  .topbar h1{font-size:17px;}
+  .screen{padding:0 16px 12px;}
+  .tabs{padding:3px 4px calc(3px + var(--sb));}
+  .tab{flex-direction:row; justify-content:center; gap:5px; padding:6px 2px;}
+  .tab .ico{font-size:15px;}
+  body[data-s="work"],body[data-s="stwork"],body[data-s="tabata"]{max-width:none;}
+  body[data-s="work"],body[data-s="stwork"]{padding-bottom:0;}
+  body[data-s="work"] .tabs,body[data-s="stwork"] .tabs{position:static;}
+  #work.active,#stwork.active,#tabata.active{display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:0 10px; align-items:start; padding:0 var(--sr) 12px var(--sl);}
+  #work>.topbar,#stwork>.topbar,#tabata>.topbar{grid-column:1/-1; order:-9; display:flex; align-items:center; gap:10px; padding:3px 0; min-width:0;}
+  #work>.topbar h1,#stwork>.topbar h1{font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:0 1 auto; max-width:46%;}
+  #work>.topbar .sub,#stwork>.topbar .sub{margin:0; flex:1 1 0; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .landonly{display:block;} .btn.landonly{flex:0 0 auto; width:auto; white-space:nowrap; padding:5px 11px; font-size:13px;}
+  #runBar,#stRunBar{grid-column:1/-1;}
+  .phase{font-size:22px; margin:0; line-height:1.25; white-space:nowrap; position:relative; z-index:1;}
+  .count,.big-timer{font-size:var(--cnt); line-height:1;}
+  #restModal .row{justify-content:center;} #restTime{font-size:72px !important; margin:6px 0 !important;}
+  .bar-track{height:10px; margin:7px 0 5px;}
+  .repline{font-size:17px; font-weight:700; color:var(--txt); margin:0;}
+  /* 筋トレ：左＝カウント */
+  #guideCard{order:-8; display:flex; flex-direction:column; padding:8px 12px;}
+  #guideCard .guide-wrap{padding:0;}
+  #guideCard .guideBtns{order:1; margin-top:7px;}
+  #guideCard .prepRow{order:2; margin:12px 0 0;}
+  #guideCard #practiceBtn{order:3;}
+  #guideCard .hint{display:none;} #guideCard .ghost,#stTimerCard .ghost,#tbTimerCard .ghost{white-space:nowrap; flex:0 0 auto;}
+  #guideCard .btn,#setCard .btn,#stTimerCard .btn,#tbTimerCard .btn{padding-top:calc(var(--p) + 1px); padding-bottom:calc(var(--p) + 1px);}
+  /* 筋トレ：右＝このセットの記録 */
+  #setCard{order:-7; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(4px,var(--p),9px) 6px; padding:clamp(6px,var(--p),10px) 12px;}
+  #setCard>*{grid-column:1/-1; margin:0;}
+  #setCard .setHead{grid-column:1/2; min-height:27px;} #setCard .setHead b{display:none;} #setCard .setHead .pill{font-size:14px; color:var(--txt);}
+  #setCard #sideRow{grid-column:2/3; grid-row:1;} #setCard #sideRow .fld{display:none;} #setCard #sideRow .seg{margin:0;} #setCard #sideRow button{padding:4px;}
+  #setCard label.fld{margin:0 0 2px; font-size:11px; line-height:1.3;}
+  #setCard input,#setCard select{padding:calc(var(--p) - 1px) 8px;} #setCard #tempoWhy label{display:none;} #tempoWhySeg{margin:0;}
+  #setCard .rpe-row button{padding:calc(var(--p) + 1px) 0;}
+  #setCard #rpeRow1{grid-column:1/2;} #setCard #rpeRow2{grid-column:2/3;}
+  #setCard #memoLabel{display:none;} #setCard #inMemo{grid-column:1/2;} #setCard .setGo{grid-column:2/3; margin:0 !important;}
+  #setCard .setGo .btn{font-size:13px; padding-left:4px; padding-right:4px;}
+  #tempoWhySeg button{padding:5px 3px !important;}
+  /* ストレッチ：左＝カウント、右＝記録と手順 */
+  #stTimerCard{order:-8; grid-row:2/span 2; padding:8px 12px;} #stTimerCard .hint{display:none;}
+  #stRecCard{order:-7; grid-column:2/3; padding:8px 12px;} #stHowCard{order:-6; grid-column:2/3;}
+  #stRecCard .row{margin-top:8px !important;} #stTimerCard .row{margin-top:8px !important;}
+  /* タイマー：左＝残り時間、右＝設定 */
+  #tbTimerCard{order:-8; padding:8px 12px;} #tbTimerCard .row{margin-top:8px !important;}
+  #tbCfgCard{order:-7;} #tabata>.cardioCard{grid-column:1/-1;}
+}
+
+/* ===== PWA ===== */
+  .pendbar{position:sticky; top:0; z-index:7; padding:calc(env(safe-area-inset-top) + 5px) 14px 5px; font-size:12px; line-height:1.4; cursor:pointer;}
+  .pendbar.ok{background:#173b2b; color:#9fe3c2;} .pendbar.wait{background:#4a3c12; color:var(--warn);} .pendbar.bad{background:#4a1a18; color:#ffb3ad;}
+  .topbar{top:var(--pb,0px);}
+  #updBar{display:none; position:fixed; left:12px; right:12px; bottom:calc(84px + env(safe-area-inset-bottom)); max-width:536px; margin:0 auto; z-index:15; background:var(--accent); color:#fff; border-radius:12px; padding:12px 14px; font-size:14px; font-weight:700; text-align:center; cursor:pointer; box-shadow:0 4px 18px rgba(0,0,0,.5);}
+  #hubSetup{position:fixed; inset:0; background:var(--bg); z-index:100; padding:calc(env(safe-area-inset-top) + 24px) 18px 24px; overflow:auto; display:none;}
+  #hubSetup>div{max-width:520px; margin:0 auto;}
+@media (orientation:landscape) and (max-height:520px){
+  .pendbar.ok,body[data-s="work"] .pendbar,body[data-s="stwork"] .pendbar,body[data-s="tabata"] .pendbar{display:none;}
+  #updBar{bottom:calc(8px + env(safe-area-inset-bottom));}
+  body[data-s="work"] #updBar,body[data-s="stwork"] #updBar{display:none !important;}
+}
+</style>
+</head>
+<body>
+<div id="pendBar" class="pendbar ok" onclick="hubReady()?go('more'):hubOpenSetup()">送信待ち —</div>
+<div id="updBar" role="button">新しい版があります。押すと切り替わります</div>
+<div id="hubSetup"><div>
+  <h2 style="font-size:20px">つなぎ先の設定</h2>
+  <p class="hint">台帳につなぐための URL と合言葉を入れます。この端末に1回だけ覚えさせれば、次からは要りません。入れたものは、この端末の中だけに置かれます。</p>
+  <label class="fld">つなぎ先の URL（最後が /exec）</label><input id="hubUrlIn" type="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/…/exec">
+  <label class="fld">合言葉</label><input id="hubTokIn" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <button class="btn" style="margin-top:16px" onclick="hubSaveSetup()">つないで始める</button>
+  <button class="btn ghost" id="hubClose" style="margin-top:8px;display:none" onclick="document.getElementById('hubSetup').style.display='none'">閉じる</button>
+  <div class="small" id="hubSetupMsg" style="margin-top:10px;color:var(--warn)"></div>
+</div></div>
+<script>
+/* ===== PWA：google.script.run の代わり（筋トレ ハブへ fetch で送る） =====
+   つなぎ先の URL と合言葉はこのファイルに書かない。端末で1回入れてもらい、その端末の中だけに置く。 */
+const APP_VER='app-1.1.0', APP_BASE='v0.7.2';
+const HUBK={url:'kintore.hubUrl',tok:'kintore.token',ver:'kintore.hubVer'};
+function hubGet(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
+function hubSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+async function hubCall(fn,args,o){
+  const url=(o&&o.url)||hubGet(HUBK.url), tok=(o&&o.tok)||hubGet(HUBK.tok);
+  if(!url||!tok) throw new Error('つなぎ先が未設定です');
+  const ac=new AbortController(), timer=setTimeout(()=>ac.abort(),45000);   // 電波が弱いときに待ち続けない。同じ記録を送り直しても二重にならない
+  let r, j;
+  try{
+    try{ r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:tok,fn:fn,args:args||[]}),signal:ac.signal}); }
+    catch(e){ throw new Error('オフライン（台帳に届きません）'); }
+    try{ j=await r.json(); }catch(e){ throw new Error('台帳側の答えが読めません（HTTP '+r.status+'）'); }
+  } finally { clearTimeout(timer); }
+  if(!j || !j.ok) throw new Error(j&&j.error==='unauthorized'?'合言葉が違います':((j&&(j.detail||j.error))||'台帳側のエラー'));
+  if(j.hub) hubSet(HUBK.ver,j.hub);
+  if(!/^hub-1\.[1-9]/.test(j.hub||'')) throw new Error('つなぎ先の「筋トレ ハブ」が古い版（'+(j.hub||j.version||'試験版')+'）です。新しい版に更新してください');
+  return j.result;
+}
+function hubRunner(succ,fail){
+  return new Proxy({},{get(_,p){
+    if(p==='withSuccessHandler') return f=>hubRunner(f,fail);
+    if(p==='withFailureHandler') return f=>hubRunner(succ,f);
+    return function(){ const args=[].slice.call(arguments); hubCall(String(p),args).then(r=>{ if(succ)succ(r); },e=>{ if(fail)fail(e); }); };
+  }});
+}
+function hubReady(){ return !!(hubGet(HUBK.url)&&hubGet(HUBK.tok)); }
+if(hubReady()) window.google={script:{run:hubRunner(null,null)}};
+function hubOpenSetup(){
+  document.getElementById('hubUrlIn').value=hubGet(HUBK.url); document.getElementById('hubTokIn').value='';
+  document.getElementById('hubTokIn').placeholder=hubGet(HUBK.tok)?'変えないなら空のまま':'';
+  document.getElementById('hubClose').style.display=hubReady()?'block':'none';
+  document.getElementById('hubSetupMsg').textContent=''; document.getElementById('hubSetup').style.display='block';
+}
+async function hubSaveSetup(){
+  const u=document.getElementById('hubUrlIn').value.trim(), t=document.getElementById('hubTokIn').value.trim()||hubGet(HUBK.tok), msg=document.getElementById('hubSetupMsg');
+  msg.style.color='var(--warn)';
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){ msg.textContent='つなぎ先の形が違います（https://script.google.com/ で始まり /exec で終わります）'; return; }
+  if(t.length<20){ msg.textContent='合言葉は20文字以上です'; return; }
+  msg.textContent='確かめています…';
+  try{ const pg=await hubCall('apiPing',[],{url:u,tok:t}); if(!pg||!pg.hub) throw new Error('答えが空です');
+    hubSet(HUBK.url,u); hubSet(HUBK.tok,t); msg.style.color='var(--accent2)'; msg.textContent='つながりました。読み込み直します…'; setTimeout(()=>location.reload(),600); }
+  catch(e){ msg.textContent='つながりません：'+e.message; }
+}
+</script>
+
+<!-- ===== 筋トレ メニュー ===== -->
+<div id="home" class="screen active">
+  <div class="topbar"><h1>筋トレ</h1><div class="sub" id="todayDate"></div></div>
+  <div class="seg modeseg" id="modeSeg">
+    <button class="on" onclick="setTrainMode('auto',this)">AI自動モード</button>
+    <button onclick="setTrainMode('manual',this)">マニュアルモード</button>
+  </div>
+
+  <!-- ===== AI自動モード（今朝の体調 → 今日の1日分を通しで） ===== -->
+  <div id="autoView">
+    <div class="card" id="checkinCard"></div>
+    <div id="todayMenuWrap"></div>
+  </div>
+
+  <!-- ===== マニュアルモード（部位タブから自分で選ぶ） ===== -->
+  <div id="manualView" style="display:none">
+    <div class="subtabs" id="partTabs"></div>
+    <div id="menuList"></div>
+    <button class="btn ghost" onclick="addExercise()">＋ 種目を追加</button>
+    <div class="card" style="margin-top:12px;">
+      <div class="row between"><b>AIプランを読み込む</b><span class="pill">JSON</span></div>
+      <p class="hint">Claude に作ってもらったプラン(筋トレ・ストレッチ・タバタ)をまとめて読み込めます。記録は消えません。</p>
+      <button class="btn ghost sm" onclick="document.getElementById('menuImport').click()">プランを読み込む</button>
+      <input type="file" id="menuImport" accept="application/json" style="display:none" onchange="importPlan(event)">
+    </div>
+  </div>
+</div>
+
+<!-- ===== 今朝のコンディション入力 ===== -->
+<div id="checkin" class="screen">
+  <div class="topbar"><h1>今朝のコンディション</h1><div class="sub" id="checkinDate"></div></div>
+  <div class="card">
+    <b>今日はどこで？</b>
+    <div class="seg" id="placeSeg"></div>
+    <p class="hint" id="placeHint"></p>
+  </div>
+  <div class="card">
+    <b>部位ごとの筋肉の疲労感</b>
+    <p class="hint">昨日までの張り・だるさを部位ごとに。ここを見て、AIが今日やる部位（回復した部位を優先）を決めます。</p>
+    <div class="fatgrid" id="fatGrid"></div>
+  </div>
+  <div class="card">
+    <b>今日の全体コンディション</b>
+    <div class="fatgrid" id="condGrid"></div>
+    <label class="fld">痛み・違和感がある部位（あれば・任意）</label>
+    <input type="text" id="ciPain" placeholder="例: 右ひじ / 左ひざ">
+    <div class="grid3" style="margin-top:6px;">
+      <div><label class="fld">体重kg（任意）</label><input type="number" id="ciWeight" inputmode="decimal" step="0.1"></div>
+      <div style="grid-column:span 2"><label class="fld">メモ（任意）</label><input type="text" id="ciMemo" placeholder="睡眠・気分・予定など"></div>
+    </div>
+  </div>
+  <div class="card">
+    <button class="btn" onclick="saveCheckin()">保存して今日のメニューを作る</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="go('home')">キャンセル</button>
+    <p class="hint">保存すると、疲労の少ない部位を中心に「今日の1日分」を自動で組み立てます。毎朝のAIコーチが重量・種目をさらに微調整します。</p>
+  </div>
+</div>
+
+<!-- ===== 筋トレ 実行 ===== -->
+<div id="work" class="screen">
+  <div class="topbar"><h1 id="workName">種目</h1><div class="sub" id="workTarget"></div><button class="btn ghost landonly" id="landNext" onclick="finishExercise()">終了</button></div>
+  <div class="runbar" id="runBar" style="display:none"></div>
+  <div class="card" id="workGoal"></div>
+  <div class="card" id="guideCard">
+    <div class="row between"><b>テンポガイド</b><span class="pill" id="tempoLabel">3-1-1-0</span></div>
+    <div class="guide-wrap">
+      <div class="phase" id="phaseTxt">準備</div>
+      <div class="count" id="countTxt">–</div>
+      <div class="bar-track"><div class="bar-fill" id="barFill"></div></div>
+      <div class="repline" id="repTxt">0 / 0 レップ</div>
+    </div>
+    <div class="row between prepRow" style="margin-bottom:10px">
+      <span class="small muted">準備時間（カウントダウン）</span>
+      <select id="prepSel" style="width:auto" onchange="changePrep(this.value)">
+        <option value="0">なし</option><option value="3">3秒</option><option value="5">5秒</option><option value="10">10秒</option>
+      </select>
+    </div>
+    <div class="row guideBtns" style="gap:8px;">
+      <button class="btn green" id="guideBtn" onclick="toggleGuide(false)">ガイド開始</button>
+      <button class="btn ghost sm" style="width:auto" onclick="stopGuide(true)">停止</button>
+    </div>
+    <button class="btn ghost" id="practiceBtn" style="margin-top:8px" onclick="toggleGuide(true)">テンポ確認（練習）</button>
+    <p class="hint">「テンポ確認」で本番前にリズムを覚えられます（記録されません）。再生順は種目の「開始動作」設定に従います（例：ロウやラットプルダウンは「挙げる」から）。テンポ表記は標準どおり 下ろす-下静止-挙げる-上静止 です。</p>
+  </div>
+  <div class="card" id="setCard">
+    <div class="row between setHead"><b>このセットを記録</b><span class="pill" id="setNoLabel">1セット目</span></div>
+    <div class="grid3">
+      <div><label class="fld">重量(kg)</label><input type="number" id="inWeight" inputmode="decimal" step="0.5"></div>
+      <div><label class="fld">Reps</label><input type="number" id="inReps" inputmode="numeric"></div>
+      <div><label class="fld">テンポ</label><select id="inTempoOK" onchange="renderTempoWhy()"><option value="1">守れた</option><option value="0">崩れた</option></select></div>
+    </div>
+    <div id="tempoWhy" style="display:none">
+      <label class="fld">崩れた理由（選ばなくても記録できます）</label>
+      <div class="seg" id="tempoWhySeg"></div>
+    </div>
+    <div id="sideRow" style="display:none">
+      <label class="fld">左右（このセット）</label>
+      <div class="seg" id="sideSeg"><button type="button" onclick="setSide('左',this)">左</button><button type="button" onclick="setSide('右',this)">右</button></div>
+    </div>
+    <label class="fld">RPE（きつさ 1=楽 〜 10=限界）</label>
+    <div class="rpe-row" id="rpeRow1"></div>
+    <div class="rpe-row b2" id="rpeRow2"></div>
+    <label class="fld" id="memoLabel">メモ（任意）</label>
+    <input type="text" id="inMemo" placeholder="フォーム・調子など" oninput="renderTempoWhy()">
+    <div class="setGo" style="margin-top:12px;"><button class="btn" onclick="logSet()">セットを記録して休憩へ</button></div>
+  </div>
+  <div class="card">
+    <div class="row between"><b>記録済みセット</b><span class="muted small" id="loggedCount">0 セット</span></div>
+    <div id="loggedList" class="small muted">まだありません</div>
+    <hr><button class="btn ghost" id="finishBtn" onclick="finishExercise()">この種目を終了</button>
+  </div>
+</div>
+
+<!-- ===== ストレッチ ===== -->
+<div id="stretch" class="screen">
+  <div class="topbar"><h1>ストレッチ／モビリティ</h1><div class="sub">姿勢・柔軟性のためのメニュー</div></div>
+  <div class="seg modeseg" id="stModeSeg">
+    <button class="on" onclick="setStretchMode('auto',this)">AI自動モード</button>
+    <button onclick="setStretchMode('manual',this)">マニュアルモード</button>
+  </div>
+  <div id="stAutoView"></div>
+  <div id="stManualView" style="display:none">
+    <div id="stretchList"></div>
+    <button class="btn ghost" onclick="addStretch()">＋ ストレッチを追加</button>
+  </div>
+</div>
+
+<!-- ===== ストレッチ 実行 ===== -->
+<div id="stwork" class="screen">
+  <div class="topbar"><h1 id="stName">ストレッチ</h1><div class="sub" id="stTarget"></div></div>
+  <div class="runbar" id="stRunBar" style="display:none"></div>
+  <div class="card" id="stHowCard" style="display:none"></div>
+  <div class="card center" id="stTimerCard">
+    <div class="phase phase-hold" id="stPhase">準備</div>
+    <div class="count" id="stCount">–</div>
+    <div class="bar-track"><div class="bar-fill" id="stBar" style="background:var(--purple)"></div></div>
+    <div class="repline" id="stRep">0 / 0 セット</div>
+    <div class="row" style="gap:8px; margin-top:12px;">
+      <button class="btn purple" id="stBtn" onclick="toggleHold()">保持スタート</button>
+      <button class="btn ghost sm" style="width:auto" onclick="stopHold(true)">停止</button>
+    </div>
+    <p class="hint">保持時間のカウントダウンに合わせてキープ。終了音まで姿勢を保ちます。</p>
+  </div>
+  <div class="card" id="stRecCard">
+    <label class="fld">メモ（任意・つらさや左右差など）</label>
+    <input type="text" id="stMemo" placeholder="例: 左の方が硬い">
+    <div class="row" style="gap:8px; margin-top:12px;">
+      <button class="btn sm" style="flex:1" onclick="logStretchSet()">1セット記録</button>
+      <button class="btn ghost sm" id="stFinishBtn" style="width:auto" onclick="finishStretch()">終了</button>
+    </div>
+    <div id="stLogged" class="small muted" style="margin-top:10px;">まだありません</div>
+  </div>
+</div>
+
+<!-- ===== タイマー / 有酸素 ===== -->
+<div id="tabata" class="screen">
+  <div class="topbar"><h1>タイマー・有酸素</h1><div class="sub">タバタ・休憩・コンディショニング記録</div></div>
+  <div class="card" id="tbCfgCard">
+    <div class="seg" id="timerModeSeg">
+      <button class="on" onclick="setTimerMode('tabata',this)">タバタ</button>
+      <button onclick="setTimerMode('rest',this)">休憩</button>
+    </div>
+    <div id="tabataCfg">
+      <div class="sec-h" style="color:var(--accent)">登録した種目</div>
+      <div id="tabataMenuList"></div>
+      <button class="btn ghost sm" style="width:100%; margin:4px 0 6px;" onclick="addTabata()">＋ タバタ種目を追加</button>
+      <div class="grid3" style="margin-top:6px;">
+        <div><label class="fld">運動(秒)</label><input type="number" id="tWork" value="20" inputmode="numeric"></div>
+        <div><label class="fld">休憩(秒)</label><input type="number" id="tRest" value="10" inputmode="numeric"></div>
+        <div><label class="fld">本数</label><input type="number" id="tRounds" value="8" inputmode="numeric"></div>
+      </div>
+      <div class="small muted" id="tbSelName" style="margin-top:6px;">種目: 未選択（手動設定）</div>
+    </div>
+    <div id="restCfg" style="display:none;"><label class="fld">休憩(秒)</label><input type="number" id="rSec" value="90" inputmode="numeric"></div>
+  </div>
+  <div class="card center" id="tbTimerCard">
+    <div class="phase" id="tbPhase">準備</div>
+    <div class="big-timer" id="tbTime">00</div>
+    <div class="muted" id="tbRound"></div>
+    <div class="row" style="gap:8px; margin-top:14px;">
+      <button class="btn green" id="tbBtn" onclick="toggleTabata()">スタート</button>
+      <button class="btn ghost sm" style="width:auto" onclick="stopTabata()">リセット</button>
+    </div>
+    <div id="tbRecBox" style="margin-top:12px;">
+      <div class="row" style="gap:8px;">
+        <input type="number" id="tbRpe" inputmode="numeric" min="1" max="10" placeholder="RPE(任意)">
+        <input type="text" id="tbMemo" placeholder="メモ(任意)">
+      </div>
+      <button class="btn ghost sm" style="width:100%; margin-top:8px;" onclick="recordTabataManual()">今のタバタを履歴に記録</button>
+      <p class="hint">最後まで終えると自動で履歴に残ります。途中でやめた分を残したい時はこのボタンで記録できます。</p>
+    </div>
+  </div>
+  <div class="card cardioCard">
+    <b>有酸素・コンディショニングを記録</b>
+    <label class="fld">日付</label>
+    <div class="row" style="gap:8px;">
+      <input type="date" id="cDate">
+      <button class="btn ghost sm" style="width:auto;white-space:nowrap" onclick="setCardioDate(0)">今日</button>
+      <button class="btn ghost sm" style="width:auto;white-space:nowrap" onclick="setCardioDate(-1)">昨日</button>
+    </div>
+    <div class="grid3" style="margin-top:10px;">
+      <div><label class="fld">種類</label><select id="cType"><option>ランニング</option><option>ウォーキング</option><option>バイク</option><option>エリプティカル</option><option>ローイング</option><option>水泳</option><option>タバタ/HIIT</option><option>その他</option></select></div>
+      <div><label class="fld">時間(分)</label><input type="number" id="cMin" inputmode="numeric"></div>
+      <div><label class="fld">距離(km任意)</label><input type="number" id="cKm" inputmode="decimal" step="0.1"></div>
+    </div>
+    <label class="fld">強度 RPE（1〜10）</label>
+    <input type="number" id="cRpe" inputmode="numeric" min="1" max="10" placeholder="例: 6">
+    <label class="fld">メモ（任意）</label>
+    <input type="text" id="cMemo" placeholder="コース・体感など">
+    <button class="btn sm" style="width:100%; margin-top:12px;" onclick="logCardio()">記録する</button>
+  </div>
+</div>
+
+<!-- ===== 履歴 ===== -->
+<div id="hist" class="screen">
+  <div class="topbar"><h1>履歴</h1><div class="sub" id="histSummary"></div></div>
+  <div class="card">
+    <b>トレーニング量の推移</b><span class="small muted">（週別・筋トレ総挙上量 kg）</span>
+    <div id="chartVolume"></div>
+  </div>
+  <div class="card">
+    <b>種目別 最大重量の推移</b>
+    <select id="trendExercise" onchange="renderTrend()" style="margin-top:8px"></select>
+    <div id="chartTrend"></div>
+  </div>
+  <div class="card">
+    <b>カテゴリ別 実施回数</b>
+    <div id="chartCategory"></div>
+  </div>
+  <div class="sec-h" style="color:var(--sub)">記録一覧</div>
+  <div id="histList"></div>
+</div>
+
+<!-- ===== 設定 ===== -->
+<div id="more" class="screen">
+  <div class="topbar"><h1>設定</h1><div class="sub">音・トレーニング・同期・バックアップ</div></div>
+
+  <div class="card">
+    <b>音</b>
+    <label class="fld">音量（全体）</label>
+    <input type="range" id="volSlider" min="0" max="1" step="0.05" oninput="changeVolume(this.value)">
+    <div class="row" style="gap:8px;margin-top:8px">
+      <button class="btn ghost sm" onclick="testSound()">音をテスト</button>
+      <span class="small muted" id="volLabel"></span>
+    </div>
+    <p class="hint">トレーニング中に聞こえにくい時は音量を上げてください。音楽と同時のときは本体の音量も上げると確実です。</p>
+    <div style="border-top:1px solid var(--line);margin:14px 0 4px"></div>
+    <label class="fld">カウントの音のバランス（100%どうしで同じ大きさ）</label>
+    <div class="row between" style="margin-top:8px"><span class="small">ふつうのカウント</span><span class="small muted" id="volCountLabel"></span></div>
+    <div class="row" style="gap:10px"><input type="range" id="volCountSlider" min="0.3" max="1.5" step="0.05" style="flex:1" oninput="changeBalance('volCount',this.value)"><button class="btn ghost sm" style="width:auto" onclick="previewCount()">鳴らす</button></div>
+    <div class="row between" style="margin-top:12px"><span class="small">最後のカウント（残り3回から終わりまで）</span><span class="small muted" id="volLastLabel"></span></div>
+    <div class="row" style="gap:10px"><input type="range" id="volLastSlider" min="0.3" max="1.5" step="0.05" style="flex:1" oninput="changeBalance('volLast',this.value)"><button class="btn ghost sm" style="width:auto" onclick="previewLast()">鳴らす</button></div>
+    <button class="btn ghost sm" style="width:100%;margin-top:12px" onclick="previewBoth()">続けて聞きくらべる</button>
+    <p class="hint">回数の区別は鳴る数でつけています。ふつうは1つ、残り3回と2回は2つ、最後の1回は3つです。</p>
+  </div>
+
+  <div class="card">
+    <b>トレーニング</b>
+    <label class="fld">ガイド開始前の待ち（いつもの値）</label>
+    <select id="prepSelSet" onchange="changePrep(this.value)">
+      <option value="0">なし</option><option value="3">3秒</option><option value="5">5秒</option><option value="10">10秒</option>
+    </select>
+    <label class="fld">休憩終了後に自動でガイド開始</label>
+    <select id="autoGuideSel" onchange="changeAutoGuide(this.value)">
+      <option value="1">オン（休憩明けに自動でテンポ開始）</option>
+      <option value="0">オフ（自分で開始する）</option>
+    </select>
+    <p class="hint">待ちはトレーニング中の画面でも変えられます（同じ値です）。タイマー作動中は画面が自動で消えないようにします（iPhoneの仕様上、別アプリに切り替えると一時停止する場合があります）。</p>
+  </div>
+
+  <div class="card">
+    <div class="row between"><b>クラウド同期</b><span class="pill" id="syncBadge">—</span></div>
+    <p class="hint">記録・体調・プランは Googleスプレッドシート「筋トレ台帳」へ自動同期されます（合言葉を入れた端末だけが読み書きできます）。AIコーチの新しいプランもここから自動で反映されます。オフライン時はこの端末に保存し、オンライン復帰時に同期します。</p>
+    <button class="btn sm" style="width:100%;margin-top:4px" onclick="syncNow()">今すぐ同期</button>
+    <button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="hubOpenSetup()">つなぎ先（URL・合言葉）を変える</button>
+    <div class="small muted" id="syncStatus" style="margin-top:8px">—</div>
+    <div class="small" id="pendingInfo" style="margin-top:6px"></div>
+  </div>
+
+  <div class="card">
+    <b>データのバックアップ</b>
+    <p class="hint">記録・体調・種目を1ファイルに書き出します。AIに分析してもらう時もこれを渡します。</p>
+    <div class="row" style="gap:8px;">
+      <button class="btn ghost sm" onclick="exportData()">書き出す</button>
+      <button class="btn ghost sm" onclick="document.getElementById('dataImport').click()">読み込む</button>
+      <input type="file" id="dataImport" accept="application/json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+
+  <div class="card">
+    <b>はじめての方へ</b>
+    <p class="hint">記録はまずこの端末に保存され、電波があるときに台帳へ送ります。いちばん上の帯が緑なら、全部届いています。電波がなくても開けて、記録できます。</p>
+    <button class="btn danger sm" style="width:100%; margin-top:6px;" onclick="resetAll()">すべてのデータを消去</button>
+  </div>
+
+  <div class="card">
+    <b>コーチへの約束</b>
+    <p class="hint">朝のAIコーチが読む、けがを防ぐための決まりです。直したら「保存」を押してください。</p>
+    <textarea id="coachPromise" rows="11" style="width:100%;font-size:13px;line-height:1.6" oninput="this.dataset.edited='1'"></textarea>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost sm" style="width:auto" onclick="saveCoachPromise()">保存</button><span class="small" id="coachPromiseSaved" style="color:var(--accent2)"></span></div>
+  </div>
+  <div class="small muted" id="appVer" style="text-align:center;margin:14px 0 4px"></div>
+</div>
+
+<!-- ===== 休憩モーダル ===== -->
+<div class="modal-bg" id="restModal">
+  <div class="modal center">
+    <h3>休憩</h3>
+    <div class="big-timer" id="restTime" style="font-size:62px; margin:10px 0;">90</div>
+    <div class="row" style="gap:8px;">
+      <button class="btn ghost sm" onclick="addRest(-15)">−15秒</button>
+      <button class="btn ghost sm" onclick="addRest(15)">＋15秒</button>
+      <button class="btn green sm" onclick="endRest()">スキップ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== bottom tabs ===== -->
+<div class="tabs">
+  <button class="tab active" data-s="home" onclick="go('home',this)"><span class="ico">🏋️</span>筋トレ</button>
+  <button class="tab" data-s="stretch" onclick="go('stretch',this)"><span class="ico">🧘</span>ストレッチ</button>
+  <button class="tab" data-s="tabata" onclick="go('tabata',this)"><span class="ico">⏱️</span>タイマー</button>
+  <button class="tab" data-s="hist" onclick="go('hist',this)"><span class="ico">📈</span>履歴</button>
+  <button class="tab" data-s="more" onclick="go('more',this)"><span class="ico">⚙️</span>設定</button>
+</div>
+
+
+<script>
+/* ================= データ ================= */
+const KEY='kintore.muscleRecord_v01';   // 同じ住所のルーティンアプリとぶつからない名前
+const ANGLES=[
+  {k:'posture',label:'姿勢・バランス'},
+  {k:'flex',label:'柔軟性'},
+  {k:'strength',label:'筋力・筋肥大'},
+  {k:'health',label:'健康・コンディション'},
+];
+/* 部位グループ（マニュアルの部位タブ＆疲労チェックイン共通） */
+const PARTS=[
+  {k:'chest',label:'胸'},
+  {k:'back',label:'背中'},
+  {k:'shoulder',label:'肩'},
+  {k:'arm',label:'腕'},
+  {k:'leg',label:'脚'},
+  {k:'abs',label:'腹'},
+  {k:'core',label:'体幹'},
+];
+const PART_KEYS=PARTS.map(p=>p.k);
+function partLabel(k){const p=PARTS.find(x=>x.k===k); return p?p.label:'その他';}
+/* 種目名・部位テキストから部位グループを推定（未設定時の既定。編集で上書き可） */
+function inferGroup(part,name){
+  const s=(part||'')+' '+(name||'');
+  // 腹・体幹を先に判定（"シットアップ（ベンチ）"の"ベンチ"や"レッグレイズ"の"レッグ"に誤反応させない）
+  if(/腹直|腹斜|腹筋|シットアップ|クランチ|レッグレイズ|トルソー|ツイスト|ロシアン|アブローラー/.test(s)) return 'abs';
+  if(/体幹|コア|プランク|アンチロ|バランス|スタビ|デッドバグ|バードドッグ/.test(s)) return 'core';
+  if(/胸|大胸|ベンチプレス|チェスト|ダンベルフライ|ペックフライ|プッシュアップ|腕立て|ディップ/.test(s)) return 'chest';
+  if(/脚|太もも|大腿|レッグ|スクワット|ランジ|カーフ|ふくらはぎ|臀|ハム|ヒップ|グルート|ルーマニアン/.test(s)) return 'leg';
+  if(/背|ロウ|ラット|懸垂|プルダウン|プルオーバー|菱形|広背|僧帽|デッドリフト/.test(s)) return 'back';
+  if(/肩|三角|ショルダー|サイドレイズ|フロントレイズ|リアレイズ|回旋|腱板|外旋|内旋|フェイスプル/.test(s)) return 'shoulder';
+  if(/腕|二頭|三頭|カール|キックバック|プレスダウン|フレンチ|前腕|リストカール/.test(s)) return 'arm';
+  return 'other';
+}
+/* ================= v0.7：目的（肥大／出力／安定） =================
+   種目の行（台帳 Menu）の数字は「主な目的」の型。ほかの目的は下の基準（GOAL_STD）から計算し、goalOverrides があれば上書きする。 */
+const GOALS=['肥大','出力','安定'];
+const GOAL_COL={'肥大':'#e07a5f','出力':'#3d8bfd','安定':'#2fb67c'};
+const GOAL_STD={
+  '出力':{reps:6, sets:3, range:'4〜6回',  rest:150, tempo:[2,1,1,0], k:1.15},
+  '肥大':{reps:10,sets:3, range:'8〜12回', rest:null,tempo:null,      k:1},
+  '安定':{reps:12,sets:3, range:'12〜15回',rest:45,  tempo:[2,0,2,1], k:0.6},
+};
+/* 選べない目的を押したときに出す理由（種目の番号ごと。無いものは共通の文） */
+const GOAL_NG={
+  e0:{'出力':'この器具の上限では、出力には軽すぎます。「レッグプレス（片脚）」を使ってください'},
+  e1:{'出力':'ダンベルの上限で足りません。「ルーマニアンデッドリフト（バーベル）」を使ってください','安定':'腰から曲げる種目には、安定の型が合いません'},
+  e2:{'出力':'足首に負担がかかるため、出力はなしです'}, e7:{'出力':'足首に負担がかかるため、出力はなしです'},
+  e8:{'肥大':'回数を増やすとフォームが崩れ、筋肉を痛めやすくなります','安定':'下ろす動きだけの種目なので、安定の型は使いません'},
+  e9:{'出力':'膝に負担がかかるため、出力はなしです'},
+  e12:{'出力':'内ももに負担がかかるため、出力はなしです'}, e13:{'出力':'筋肉を痛めやすい動きのため、出力はなしです'},
+  e14:{'出力':'肩に負担がかかるため、重くしません。出力は「チェストプレス」で行います'}, e16:{'出力':'肩に負担がかかるため、重くしません。出力は「チェストプレス」で行います'},
+  e20:{'肥大':'肩を支える種目なので、安定だけです','出力':'肩を支える種目なので、安定だけです'},
+  e21:{'出力':'肩に負担がかかるため、出力はなしです'}, e22:{'出力':'肩に負担がかかるため、出力はなしです'}, e23:{'出力':'肩に負担がかかるため、出力はなしです'},
+  e26:{'出力':'自重なので、出力の重さが作れません'}, e29:{'出力':'腰に負担がかかるため、出力はなしです'},
+  e31:{'出力':'腕の追い込みの種目なので、肥大だけです','安定':'腕の追い込みの種目なので、肥大だけです'},
+  e32:{'出力':'ねじれに耐える種目なので、出力はなしです'}, e33:{'出力':'軽めに行う種目なので、出力はなしです'},
+};
+function goalName(v){ const s=String(v==null?'':v); return GOALS.find(g=>s.indexOf(g)>=0)||''; }
+function tagGoal(part){ const m=String(part||'').match(/^【(?:筋)?(肥大|出力|安定)】/); return m?m[1]:''; }
+function stripTag(part){ return String(part||'').replace(/^【(?:筋)?(?:肥大|出力|安定)】/,''); }
+function exGoals(ex){                      // 選べる目的。先頭が主な目的
+  const a=Array.isArray(ex&&ex.goals)?ex.goals:String((ex&&ex.goals)||'').split(/[,、]/);
+  const out=[]; a.forEach(x=>{ const g=goalName(x); if(g&&out.indexOf(g)<0)out.push(g); });
+  return out.length?out:[tagGoal(ex&&ex.part)||'肥大'];
+}
+function mainGoal(ex){ return exGoals(ex)[0]; }
+function menuByName(name){ return (data.menu||[]).find(m=>m.name===name)||null; }
+function recGoal(h){ return goalName(h.goal)||(function(){ const m=menuByName(h.name); return m?mainGoal(m):(tagGoal(h.part)||'肥大'); })(); }  // 目的の無い古い記録は、その種目の主な目的として読む
+function goalTag(g,small){ return `<span style="display:inline-block;font-size:${small?10:11}px;font-weight:700;padding:1px 7px;border-radius:8px;color:#fff;background:${GOAL_COL[g]||'#666'}">${g}</span>`; }
+/* 目的のボタン（使えない目的は薄く出し、押すと理由が分かる） */
+function goalChips(ex,cur,fn){
+  const ok=exGoals(ex);
+  return `<div class="row" style="gap:6px">${GOALS.map(g=>{ const on=g===cur, can=ok.indexOf(g)>=0;
+    return `<button type="button" class="goalchip" data-g="${g}" style="flex:1;padding:8px 0;border-radius:9px;font-size:13px;font-weight:700;border:1px solid ${can?GOAL_COL[g]:'var(--line)'};background:${on?GOAL_COL[g]:'transparent'};color:${on?'#fff':(can?GOAL_COL[g]:'var(--sub)')};${can||on?'':'opacity:.45'}" onclick="${fn}('${g}')">${g}</button>`; }).join('')}</div>`;
+}
+/* 読み込んだJSONの種目を、アプリの形にそろえる（目的・家でできる印は、書かれていなければ今の値を残す） */
+function menuItemFrom(m){
+  const o=menuByName(m.name)||{}, x={id:m.id||o.id||uid(),name:m.name||'種目',part:m.part||'',w:+m.w||0,reps:+m.reps||10,sets:+m.sets||3,
+    tempo:Array.isArray(m.tempo)?m.tempo:(m.tempo?parseTempoStr(m.tempo):[3,1,1,0]),rest:+m.rest||90,startPhase:m.startPhase||'ecc',unilateral:!!m.unilateral};
+  ['group','goals','goalOverrides','home'].forEach(k=>{ const v=m[k]!==undefined?m[k]:o[k]; if(v!==undefined)x[k]=v; });
+  if(!x.group||PART_KEYS.indexOf(x.group)<0) x.group=inferGroup(x.part,x.name);
+  return x;
+}
+function goalNgReason(ex,g){ return ((GOAL_NG[ex.id]||{})[g])||'この種目では使わない設定です（種目の「編集」で足せます）'; }
+/* 重さの刻み：マシンはジムの刻み、ダンベルは2kg、バーベル・スミス・EZバーは2.5kg */
+const MACHINE_KG=[5,9,14,18,23,27,32,36,41,45,50,54,59,64,68,73,77];
+function roundKg(ex,w){
+  if(!(w>0)) return 0;
+  const n=ex.name||'';
+  if(/ダンベル|スクワット$/.test(n)&&!/スミス|バーベル/.test(n)) return Math.max(2,Math.round(w/2)*2);
+  if(/スミス|バーベル|ベンチプレス|アームカール/.test(n)) return Math.round(w/2.5)*2.5;
+  return MACHINE_KG.reduce((a,b)=>Math.abs(b-w)<Math.abs(a-w)?b:a);
+}
+function lastGoalWeight(name,g){           // その目的で最後にやった日の、最後のセットの重さ
+  let best=null;
+  const own=menuByName(name), hasW=own&&+own.w>0;       // 家で自重だけで行った日（0kg）は、重さの根拠にしない
+  (data.history||[]).forEach(h=>{ if((h.category||'strength')!=='strength'||h.name!==name||!h.sets||!h.sets.length||recGoal(h)!==g)return;
+    if(hasW&&!(+h.sets[h.sets.length-1].weight>0))return;
+    if(!best||new Date(h.date)>=new Date(best.date)) best=h; });
+  return best?(+best.sets[best.sets.length-1].weight||0):null;
+}
+/* 種目 ex を目的 g の型にしたもの（元の ex は変えない）。first=その目的の記録がまだ無い */
+function goalSpec(ex,g){
+  const main=mainGoal(ex), o=Object.assign({},ex,{tempo:(ex.tempo||[3,1,1,0]).slice(),goal:g,first:false});
+  if(g===main) return o;
+  const st=GOAL_STD[g]; if(!st) return o;
+  const squeeze=o.tempo[1]===0&&o.tempo[3]>0;            // 上で締める「絞る系」か
+  o.reps=st.reps; o.sets=st.sets;
+  o.tempo=(st.tempo||(squeeze?[3,0,1,1]:[3,1,1,0])).slice();
+  o.rest=st.rest||(squeeze?60:90);
+  const last=lastGoalWeight(ex.name,g);
+  if(last!=null) o.w=last;
+  else{
+    const assist=/アシスト/.test(ex.name||'');            // 重さ＝補助の重さ。きつくするほど減らす
+    const lastH=lastGoalWeight(ex.name,'肥大');
+    const conv=(w,k)=>assist?w/k:w*k;
+    const base=(main==='肥大')?(+ex.w||0):(lastH!=null?lastH:conv(+ex.w||0,main==='安定'?1.2:1/GOAL_STD[main].k));   // 安定が主の種目は、計算どおりに上げると重すぎるので2割増しまで
+    o.w=roundKg(ex,conv(base,st.k)); o.first=true;
+  }
+  let ov=ex.goalOverrides; try{ if(typeof ov==='string') ov=ov?JSON.parse(ov):null; }catch(e){ ov=null; }
+  if(ov&&ov[g]) ['w','reps','sets','rest'].forEach(k=>{ if(ov[g][k]!=null&&!(k==='w'&&last!=null)) o[k]=+ov[g][k]; });
+  if(ov&&ov[g]&&ov[g].tempo) o.tempo=Array.isArray(ov[g].tempo)?ov[g].tempo.slice():parseTempoStr(ov[g].tempo);
+  return o;
+}
+function exGroup(ex){ return (ex&&PART_KEYS.indexOf(ex.group)>=0)?ex.group:inferGroup(ex&&ex.part,ex&&ex.name); }
+/* チェックインの疲労スケール（0=回復〜3=強い） */
+const FAT_LABELS=['回復','軽い','中','強い'];
+const COND_ITEMS=[{k:'sleep',label:'睡眠',opt:['不足','浅い','普通','良い']},{k:'energy',label:'気力',opt:['低い','やや低','普通','高い']}];
+function emptyGoals(){const g={}; ANGLES.forEach(a=>g[a.k]={short:'',mid:'',long:''}); return g;}
+const defaultData=()=>({
+  goals:emptyGoals(),
+  settings:{prepSec:5,volume:0.85,autoGuide:true},
+  menu:[
+    {id:uid(),name:'ベンチプレス',part:'胸・三頭・前肩',group:'chest',w:40,reps:8,sets:3,tempo:[3,1,1,0],rest:90},
+    {id:uid(),name:'ラットプルダウン',part:'背中・上腕二頭',group:'back',w:35,reps:10,sets:3,tempo:[2,1,1,1],rest:90},
+    {id:uid(),name:'レッグプレス',part:'脚・臀部',group:'leg',w:80,reps:10,sets:3,tempo:[3,0,1,0],rest:120},
+  ],
+  stretchMenu:[
+    {id:uid(),name:'胸を開くストレッチ',region:'胸・肩前',hold:30,sets:2,purpose:'猫背・巻き肩の改善'},
+    {id:uid(),name:'股関節屈筋ストレッチ',region:'腸腰筋',hold:30,sets:2,purpose:'反り腰・姿勢改善'},
+  ],
+  stretchLib:{},
+  tabataMenu:[
+    {id:uid(),name:'バーピー',work:20,rest:10,rounds:8,note:'全身・心肺'},
+    {id:uid(),name:'マウンテンクライマー',work:20,rest:10,rounds:8,note:'体幹・心肺'},
+  ],
+  history:[],
+  postureLog:[],
+  checkins:[],
+  todayPlan:null,
+  meta:{menusUpdatedAt:'',goalsUpdatedAt:'',settingsUpdatedAt:'',checkinsUpdatedAt:'',todayPlanUpdatedAt:'',stretchLibUpdatedAt:''}
+});
+function uid(){return Math.random().toString(36).slice(2,9);}
+let data=load();
+function normalize(d){
+  if(!d||typeof d!=='object'||!d.menu) return defaultData();
+  if(!d.settings)d.settings={prepSec:5,volume:0.85,autoGuide:true};
+  if(d.settings.volume==null)d.settings.volume=0.85;
+  if(d.settings.autoGuide==null)d.settings.autoGuide=true;
+  if(d.goals && ('short' in d.goals)){const g=emptyGoals(); g.strength={short:d.goals.short||'',mid:d.goals.mid||'',long:d.goals.long||''}; d.goals=g;}
+  if(!d.goals)d.goals=emptyGoals();
+  ANGLES.forEach(a=>{if(!d.goals[a.k])d.goals[a.k]={short:'',mid:'',long:''};});
+  if(!d.stretchMenu)d.stretchMenu=[];
+  if(!d.tabataMenu)d.tabataMenu=[];
+  if(!d.postureLog)d.postureLog=[];
+  if(!d.history)d.history=[];
+  if(!d.checkins)d.checkins=[];
+  if(!('todayPlan' in d))d.todayPlan=null;
+  if(!d.stretchLib||typeof d.stretchLib!=='object')d.stretchLib={};
+  if(!d.meta)d.meta={};
+  ['menusUpdatedAt','goalsUpdatedAt','settingsUpdatedAt','checkinsUpdatedAt','todayPlanUpdatedAt','stretchLibUpdatedAt'].forEach(k=>{ if(d.meta[k]==null)d.meta[k]=''; });
+  d.menu.forEach(m=>{ if(!m.group||PART_KEYS.indexOf(m.group)<0) m.group=inferGroup(m.part,m.name); });
+  d.history.forEach(h=>{ if(!h.sid){ h.sid='s'+Math.random().toString(36).slice(2,10); h._dirty=true; } });
+  return d;
+}
+function load(){
+  try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.menu) return normalize(d); return defaultData(); }
+  catch(e){ return defaultData(); }
+}
+function persist(){ localStorage.setItem(KEY,JSON.stringify(data)); }
+function save(){ data.updatedAt=Date.now(); persist(); scheduleSync(); }
+
+/* ================= クラウド同期（GAS＋スプレッドシート「筋トレ台帳」） =================
+   localStorageを作業コピーに保ちオフラインでも記録可能。google.script.runでサーバ同期。
+   記録=sid単位upsert（追記union）／プラン・目標・設定=updatedAtで後勝ち。 */
+let syncTimer=null, setTimer=null, ciTimer=null, syncing=false;
+const hasGAS = (typeof google!=='undefined' && google.script && google.script.run);
+function nowHM(){ const d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+function nowIso(){ return new Date().toISOString(); }
+function setSyncStatus(m){ const el=document.getElementById('syncStatus'); if(el)el.textContent=m; }
+function rerenderAll(){ renderHome(); renderSettingsUI(); if(document.getElementById('stretchList'))renderStretch(); renderTabataMenu(); renderSyncUI(); }
+/* ストレッチの「やり方」ライブラリ（Ext.gs / Meta:stretchLib へ同期） */
+function pushStretchLib(){ data.meta.stretchLibUpdatedAt=nowIso(); persist();
+  if(hasGAS) gsRun('apiExtSaveStretchLib', data.stretchLib||{}).then(r=>{ data.meta.stretchLibUpdatedAt=r.updatedAt; persist(); }).catch(()=>{}); }
+function gsRun(fn){ const args=[].slice.call(arguments,1);
+  return new Promise((res,rej)=>{ if(!hasGAS){ rej(new Error('offline')); return; }
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn].apply(google.script.run,args); }); }
+
+// 送信用にセッションを整形（内部フラグ_dirty等を除く）
+function cleanSession(s){ const o={sid:s.sid,date:s.date,category:s.category||'strength'};
+  if(o.category==='strength'){ o.name=s.name; o.part=s.part; o.tempo=s.tempo; if(s.goal!==undefined) o.goal=s.goal;
+    o.sets=(s.sets||[]).map(x=>({weight:x.weight,reps:x.reps,rpe:x.rpe,tempoOK:!!x.tempoOK,memo:x.memo||'',side:x.side||''})); }
+  else if(o.category==='stretch'){ o.name=s.name; o.region=s.region;
+    o.sets=(s.sets||[]).map(x=>({holdSec:x.holdSec,memo:x.memo||''})); }
+  else if(o.category==='tabata'){ o.name=s.name; o.work=s.work; o.rest=s.rest; o.rounds=s.rounds; o.done=s.done; o.rpe=s.rpe; o.memo=s.memo||''; }
+  else if(o.category==='cardio'){ o.cType=s.cType; o.minutes=s.minutes; o.km=s.km; o.rpe=s.rpe; o.memo=s.memo||''; }
+  return o; }
+
+// 変更のあった記録を送る（debounce）。save()から呼ばれる。
+function scheduleSync(){ if(syncTimer)clearTimeout(syncTimer); syncTimer=setTimeout(pushRecordsNow,1500); }
+async function pushRecordsNow(){
+  const dirty=(data.history||[]).filter(h=>h._dirty && !((h.category==='strength'||h.category==='stretch')&&(!h.sets||!h.sets.length)));
+  if(!dirty.length) return;
+  try{ await gsRun('apiPushRecords', dirty.map(cleanSession));
+    dirty.forEach(h=>h._dirty=false); persist(); setSyncStatus('同期済み '+nowHM());
+  }catch(e){ setSyncStatus('オフライン（この端末に保存済み）'); }
+}
+// メニュー3種を保存
+function pushMenus(){ data.meta.menusUpdatedAt=nowIso(); persist();
+  gsRun('apiSaveMenus',{menu:data.menu,stretchMenu:data.stretchMenu,tabataMenu:data.tabataMenu})
+    .then(r=>{ data.meta.menusUpdatedAt=r.updatedAt; persist(); setSyncStatus('プラン同期 '+nowHM()); })
+    .catch(()=>setSyncStatus('オフライン（保存済み）')); }
+function pushGoals(){ data.meta.goalsUpdatedAt=nowIso(); persist();
+  gsRun('apiSaveGoals',data.goals).then(r=>{ data.meta.goalsUpdatedAt=r.updatedAt; persist(); }).catch(()=>{}); }
+function pushSettings(){ data.meta.settingsUpdatedAt=nowIso(); persist();
+  if(setTimer)clearTimeout(setTimer);
+  setTimer=setTimeout(()=>{ gsRun('apiSaveSettings',data.settings).then(r=>{ data.meta.settingsUpdatedAt=r.updatedAt; persist(); }).catch(()=>{}); },800); }
+function pushPosture(entry){ gsRun('apiPushPosture',[entry]).catch(()=>{}); }
+// チェックイン（日付単位upsert・後勝ち）
+function cleanCheckin(c){ return {date:c.date, place:c.place, parts:c.parts||{}, cond:c.cond||{}, pain:c.pain||'', weight:(c.weight||c.weight===0)?c.weight:'', memo:c.memo||''}; }
+function scheduleCheckinSync(){ if(ciTimer)clearTimeout(ciTimer); ciTimer=setTimeout(pushCheckinsNow,1200); }
+/* v0.6.1: チェックインの送信。失敗を黙って捨てず、理由を残して画面に出す（11/17 から台帳に届かなかった件の調べ） */
+async function pushCheckinsNow(){
+  const dirty=(data.checkins||[]).filter(c=>c._dirty);
+  if(!dirty.length){ renderPendingInfo(); return true; }
+  if(!hasGAS){ data.meta.lastCheckinError='オフライン（GAS に接続していない）'; persist(); renderPendingInfo(); return false; }
+  try{
+    const r=await gsRun('apiPushCheckins', dirty.map(cleanCheckin));
+    dirty.forEach(c=>c._dirty=false);
+    data.meta.lastCheckinError=''; data.meta.lastCheckinSentAt=nowIso(); persist();
+    setSyncStatus('体調を送信しました '+nowHM());
+  }catch(e){
+    const msg=(e&&e.message)?e.message:String(e);
+    data.meta.lastCheckinError=nowHM()+' '+msg.slice(0,200); persist();
+    setSyncStatus('体調の送信に失敗：'+msg.slice(0,80));
+  }
+  renderPendingInfo(); try{ renderCheckinCard(); }catch(e){}
+  return !(data.checkins||[]).some(c=>c._dirty);
+}
+/* v0.6.1: 送れていないものの件数と、最後の失敗の理由（設定 → クラウド同期） */
+function pendingCounts(){
+  return { ci:(data.checkins||[]).filter(c=>c._dirty).length,
+           rec:(data.history||[]).filter(h=>h._dirty && !((h.category==='strength'||h.category==='stretch')&&(!h.sets||!h.sets.length))).length };
+}
+function renderPendingInfo(){
+  const el=document.getElementById('pendingInfo'); if(!el) return;
+  const p=pendingCounts();
+  const dates=(data.checkins||[]).filter(c=>c._dirty).map(c=>c.date).join('、');
+  el.innerHTML='送れていないもの：体調 <b>'+p.ci+'</b> 件'+(dates?'（'+esc(dates)+'）':'')+'・記録 <b>'+p.rec+'</b> 件'
+    +(data.meta.lastCheckinError?'<br><span style="color:var(--danger)">体調の最後の失敗：'+esc(data.meta.lastCheckinError)+'</span>':'')
+    +(data.meta.lastCheckinSentAt?'<br>体調を最後に送れた：'+esc(String(data.meta.lastCheckinSentAt).slice(0,16).replace('T',' '))+'（世界時）':'')
+    ;
+}
+// 今日のメニュー（todayPlan・後勝ち）
+function pushTodayPlan(){ if(!data.todayPlan)return; data.meta.todayPlanUpdatedAt=nowIso(); persist();
+  gsRun('apiSaveTodayPlan',data.todayPlan).then(r=>{ data.meta.todayPlanUpdatedAt=r.updatedAt; persist(); }).catch(()=>{}); }
+
+// サーバから取得してマージ（プランは後勝ち採用／記録は不足sidを取り込み）
+async function syncNow(){
+  if(!hasGAS){ setSyncStatus('オフライン（この端末に保存済み）'); renderSyncUI(); return; }
+  if(syncing) return; syncing=true; setSyncStatus('同期中…');
+  try{
+    const srv=await gsRun('apiPull');
+    if(srv.menus && (srv.menus.updatedAt||'') > (data.meta.menusUpdatedAt||'')){
+      data.menu=srv.menus.menu; data.stretchMenu=srv.menus.stretchMenu; data.tabataMenu=srv.menus.tabataMenu; data.meta.menusUpdatedAt=srv.menus.updatedAt;
+      data.menu.forEach(m=>{ if(!m.group||PART_KEYS.indexOf(m.group)<0)m.group=inferGroup(m.part,m.name); }); }
+    if(srv.goals && (srv.goals.updatedAt||'') > (data.meta.goalsUpdatedAt||'')){ data.goals=srv.goals.data; data.meta.goalsUpdatedAt=srv.goals.updatedAt; }
+    if(srv.settings && (srv.settings.updatedAt||'') > (data.meta.settingsUpdatedAt||'')){ data.settings=Object.assign(data.settings||{},srv.settings.data); data.meta.settingsUpdatedAt=srv.settings.updatedAt; }
+    if(srv.settings&&srv.settings.data&&srv.settings.data.coachPromise&&!(data.settings&&data.settings.coachPromise)){ if(!data.settings)data.settings={}; data.settings.coachPromise=srv.settings.data.coachPromise; } // v0.7：初めて届く項目なので、更新時刻が同じでも受け取る
+    const have={}; (data.history||[]).forEach(h=>{ if(h.sid)have[h.sid]=true; });
+    (srv.history||[]).forEach(s=>{ if(s.sid && !have[s.sid]){ s._dirty=false; data.history.push(s); } });
+    const phave={}; (data.postureLog||[]).forEach(p=>{ if(p.id)phave[p.id]=true; });
+    (srv.postureLog||[]).forEach(p=>{ if(p.id && !phave[p.id]) data.postureLog.push(p); });
+    // チェックイン：日付単位で取り込み（ローカル未編集なら上書き）
+    const chave={}; (data.checkins||[]).forEach(c=>{ chave[c.date]=c; });
+    (srv.checkins||[]).forEach(sc=>{ const ex=chave[sc.date]; if(!ex){ sc._dirty=false; data.checkins.push(sc); } else if(!ex._dirty){ Object.assign(ex,sc,{_dirty:false}); } });
+    // 今日のメニュー：更新が新しければ採用（ただし今日のストレッチは失わないよう引き継ぐ）
+    if(srv.todayPlan && (srv.todayPlan.updatedAt||'') > (data.meta.todayPlanUpdatedAt||'')){
+      const localStretch=(data.todayPlan&&data.todayPlan.stretch)?data.todayPlan.stretch:null;
+      const sp=srv.todayPlan.data;
+      if(sp && !sp.stretch && localStretch && sp.date===(data.todayPlan&&data.todayPlan.date)) sp.stretch=localStretch;
+      data.todayPlan=sp; data.meta.todayPlanUpdatedAt=srv.todayPlan.updatedAt;
+    }
+    // ストレッチのやり方ライブラリ（Ext.gs 側。未導入なら黙ってスキップ）
+    try{
+      const ext=await gsRun('apiExtPull');
+      if(ext && ext.stretchLib && (ext.stretchLib.updatedAt||'') > (data.meta.stretchLibUpdatedAt||'')){
+        data.stretchLib=ext.stretchLib.data||{}; data.meta.stretchLibUpdatedAt=ext.stretchLib.updatedAt;
+      }
+    }catch(e){}
+    persist(); rerenderAll();
+    await pushRecordsNow(); await pushCheckinsNow();
+    setSyncStatus('同期済み '+nowHM());
+  }catch(e){ setSyncStatus('オフライン（この端末に保存済み）'); }
+  syncing=false; renderSyncUI();
+}
+function renderSyncUI(){ const badge=document.getElementById('syncBadge'); if(badge) badge.textContent=hasGAS?'接続中':'オフライン'; try{ renderPendingInfo(); }catch(e){} }
+
+/* ================= ナビ ================= */
+function go(s,el){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  document.getElementById(s).classList.add('active'); document.body.dataset.s=s;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active'); else {const t=document.querySelector('.tab[data-s="'+s+'"]'); if(t)t.classList.add('active');}
+  window.scrollTo(0,0);
+  if(s==='home')renderHome();
+  if(s==='checkin')renderCheckinForm();
+  if(s==='hist')renderHist();
+  if(s==='more'){renderSyncUI(); renderSettingsUI();}
+  if(s==='stretch')renderStretch();
+  if(s==='tabata')renderTabataMenu();
+}
+/* v0.7.2：カウントが見える位置まで動かす。横向きは最初の1画面に全部入るので、いちばん上へ */
+const COUNT_CARD={work:'guideCard',stwork:'stTimerCard',tabata:'tbTimerCard'};
+const landMQ=window.matchMedia?window.matchMedia('(orientation:landscape) and (max-height:520px)'):null;
+function isLand(){ return !!(landMQ&&landMQ.matches); }
+function showCount(){
+  const s=document.body.dataset.s, c=document.getElementById(COUNT_CARD[s]||''); if(!c)return;
+  if(isLand()){ window.scrollTo(0,0); return; }
+  const bar=document.querySelector('#'+s+' .topbar'), h=(bar?bar.offsetHeight:0)+pwaBarH();
+  window.scrollTo(0,Math.max(0,Math.round(c.getBoundingClientRect().top+window.pageYOffset-h-6)));
+}
+/* 縦と横を切り替えたとき：カウントのある画面なら、見える位置に合わせ直す（記録やカウントは止めない。文字の入力中は動かさない） */
+function fitNotch(){   // 切り欠きの余白が取れない機種・開き方のときだけ、左右に余白を足す
+  const r=document.documentElement; r.style.removeProperty('--notch'); if(!isLand())return;
+  const p=document.createElement('div'); p.style.cssText='position:fixed;visibility:hidden;width:env(safe-area-inset-left,0px)'; document.body.appendChild(p);
+  const inset=p.offsetWidth; p.remove();
+  const long=Math.max(screen.width,screen.height), tall=long/Math.min(screen.width,screen.height)>1.9;
+  if(!inset&&tall&&/iPhone/.test(navigator.userAgent)&&window.innerWidth>=long-2) r.style.setProperty('--notch','59px');
+}
+function onTurn(){ [60,400].forEach(ms=>setTimeout(()=>{ fitNotch(); const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return; showCount(); },ms)); }
+if(landMQ){ if(landMQ.addEventListener)landMQ.addEventListener('change',onTurn); else landMQ.addListener(onTurn); }
+fitNotch();
+function esc(s){return (s+'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function val(id){return document.getElementById(id).value;}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+
+/* ================= 音 ================= */
+let actx=null;
+/* v0.7.1：全部の音を同じ音色にして、同じ大きさに聞こえるようにそろえる。
+   前は「ふつう」がやわらかい音（sine）、「残り3回から」が鋭い音（square）で、数値は同じでも最後だけずっと大きく聞こえた。
+   TONE_EQ＝高さごとの補正（低い音は小さく聞こえるので強める）／toneBurst＝長さと連打の補正（続けて鳴ると大きく聞こえるので弱める）。
+   回数の区別は、音の大きさではなく、鳴る数（1つ／2つ／3つ＋上がる3音）でつける。 */
+const TONE_PARTIALS=[0,1,0.6,0.4,0.25,0.15];
+const TONE_EQ=[[500,0.548],[600,0.496],[700,0.46],[800,0.435],[900,0.418],[1000,0.406],[1200,0.391],[1400,0.383]];
+let toneWave=null;
+function toneEq(f){
+  if(f<=TONE_EQ[0][0])return TONE_EQ[0][1];
+  for(let i=1;i<TONE_EQ.length;i++){ const a=TONE_EQ[i-1],b=TONE_EQ[i]; if(f<=b[0])return a[1]+(b[1]-a[1])*(f-a[0])/(b[0]-a[0]); }
+  return TONE_EQ[TONE_EQ.length-1][1];
+}
+function toneBurst(d,n){ let s=0; for(let i=0;i<n;i++)s+=Math.exp(-i*0.11/0.125); return (1-Math.exp(-(d-0.02)/0.125))*s; }
+function soundBalance(kind){ const s=data.settings||{}, v=kind==='count'?s.volCount:(kind==='last'?s.volLast:1); return v==null||isNaN(+v)?1:Math.min(1.5,Math.max(0,+v)); }
+function toneGain(freq,dur,kind,n){
+  const master=(data.settings&&data.settings.volume!=null)?data.settings.volume:0.85;
+  return Math.min(1, master*soundBalance(kind)*toneEq(freq)*Math.sqrt(toneBurst(0.12,1)/toneBurst(dur,n||1)));
+}
+/* kind：'count'＝ふつうのカウント／'last'＝残り3回から終わりまで／''＝休憩・タバタなど。n＝続けて鳴らす数 */
+function beep(freq=880,dur=0.12,kind='',n=1){
+  if(!actx)return;
+  const g0=toneGain(freq,dur,kind,n); if(!(g0>0))return;
+  const t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
+  try{ if(!toneWave) toneWave=actx.createPeriodicWave(new Float32Array(TONE_PARTIALS.length),new Float32Array(TONE_PARTIALS)); o.setPeriodicWave(toneWave); }catch(e){ o.type='triangle'; }
+  o.frequency.value=freq; o.connect(g); g.connect(actx.destination);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(g0,t+0.004);
+  g.gain.setValueAtTime(g0,t+dur-0.03);
+  g.gain.linearRampToValueAtTime(0,t+dur);
+  o.start(t); o.stop(t+dur);
+}
+function initAudio(){ if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(actx&&actx.state==='suspended')actx.resume(); }
+
+/* 画面スリープ防止（タイマー中だけ画面を点けておく） */
+let wakeLock=null;
+async function requestWake(){ try{ if('wakeLock' in navigator){ wakeLock=await navigator.wakeLock.request('screen'); } }catch(e){} }
+function anyTimerActive(){ return (typeof guideRunning!=='undefined'&&guideRunning)||(typeof holdRunning!=='undefined'&&holdRunning)||(typeof tbRunning!=='undefined'&&tbRunning)||(typeof restTimer!=='undefined'&&restTimer!=null); }
+function releaseWakeIfIdle(){ try{ if(wakeLock&&!anyTimerActive()){ wakeLock.release(); wakeLock=null; } }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&anyTimerActive())requestWake(); });
+
+/* 音量設定 */
+function changeVolume(v){ if(!data.settings)data.settings={}; data.settings.volume=+v; save(); pushSettings(); const l=document.getElementById('volLabel'); if(l)l.textContent=Math.round(v*100)+'%'; }
+function changeAutoGuide(v){ if(!data.settings)data.settings={}; data.settings.autoGuide=(v==='1'); save(); pushSettings(); }
+/* v0.7 D-2：コーチへの約束（台帳の Settings に入り、朝のコーチが読むデータにも入る） */
+function saveCoachPromise(){
+  const el=document.getElementById('coachPromise'), t=el.value.trim();
+  if(!t){ alert('空にはできません。直したい行だけ書き換えてください。'); return; }
+  if(!data.settings)data.settings={}; data.settings.coachPromise=t; delete el.dataset.edited; save(); pushSettings();
+  const e=document.getElementById('coachPromiseSaved'); e.textContent='保存しました'; setTimeout(()=>e.textContent='',1800);
+}
+function testSound(){ initAudio(); beep(880,0.18); setTimeout(()=>beep(1180,0.18),200); }
+/* v0.7.1：音のバランス（全体の音量に掛ける。100%＝同じ大きさ） */
+function changeBalance(k,v){ if(!data.settings)data.settings={}; data.settings[k]=+v; save(); pushSettings(); renderBalance(); }
+function renderBalance(){
+  [['volCount','count'],['volLast','last']].forEach(x=>{ const p=soundBalance(x[1]);
+    const s=document.getElementById(x[0]+'Slider'), l=document.getElementById(x[0]+'Label'); if(s)s.value=p; if(l)l.textContent=Math.round(p*100)+'%'; });
+}
+/* 試し聞き。実際のガイドと同じ関数で鳴らすので、本番と同じ大きさになる */
+let previewTimers=[];
+function stopPreview(){ previewTimers.forEach(clearTimeout); previewTimers=[]; }
+function playPreview(list){ initAudio(); stopPreview(); list.forEach(x=>previewTimers.push(setTimeout(x[1],x[0]))); }
+function previewCount(){ playPreview([[0,()=>cueCount(520)],[700,()=>cueCount(880)]]); }
+function previewLast(){ playPreview([[0,()=>beepN(880,2)],[700,()=>cueLastRep()],[1700,()=>beepN(880,3)]]); }
+function previewBoth(){ playPreview([[0,()=>cueCount(520)],[700,()=>cueCount(880)],[1400,()=>beepN(520,2)],[2100,()=>beepN(880,2)],[2800,()=>cueLastRep()],[3800,()=>beepN(880,3)],[4500,()=>cueFinish()]]); }
+function renderSettingsUI(){
+  const v=(data.settings&&data.settings.volume!=null)?data.settings.volume:0.85;
+  const s=document.getElementById('volSlider'); if(s)s.value=v;
+  const l=document.getElementById('volLabel'); if(l)l.textContent=Math.round(v*100)+'%';
+  renderBalance();
+  const ps=document.getElementById('prepSelSet'); if(ps)ps.value=String((data.settings&&data.settings.prepSec)||0);
+  const cp=document.getElementById('coachPromise'); if(cp&&document.activeElement!==cp&&!cp.dataset.edited)cp.value=(data.settings&&data.settings.coachPromise)||'';
+  const ag=document.getElementById('autoGuideSel'); if(ag)ag.value=(!data.settings||data.settings.autoGuide!==false)?'1':'0';
+}
+
+</script>
+<script>
+/* ================= 筋トレ ホーム（AI自動 / マニュアル） ================= */
+let trainMode='auto';   // 'auto'（今日の1日分を通しで）| 'manual'（部位タブから自分で選ぶ）
+let curPart='all';      // マニュアルの部位タブ
+function setTrainMode(m,el){
+  trainMode=m;
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.remove('on'));
+  if(el){ el.classList.add('on'); } else { document.querySelectorAll('#modeSeg button').forEach(b=>{ if(b.getAttribute('onclick').indexOf("'"+m+"'")>=0)b.classList.add('on'); }); }
+  document.getElementById('autoView').style.display = m==='auto'?'block':'none';
+  document.getElementById('manualView').style.display = m==='manual'?'block':'none';
+  if(m==='manual'){ renderPartTabs(); renderManualList(); } else { renderAutoArea(); }
+  window.scrollTo(0,0);
+}
+function renderHome(){
+  const d=new Date();
+  const el=document.getElementById('todayDate');
+  if(el)el.textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 ('+'日月火水木金土'[d.getDay()]+')';
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on', b.getAttribute('onclick').indexOf("'"+trainMode+"'")>=0));
+  const av=document.getElementById('autoView'), mv=document.getElementById('manualView');
+  if(av)av.style.display = trainMode==='auto'?'block':'none';
+  if(mv)mv.style.display = trainMode==='manual'?'block':'none';
+  renderPartTabs(); renderManualList(); renderAutoArea();
+}
+/* v0.7：同じ日・同じ種目でも、目的が違えば別の記録。goal を渡さなければ全部を数える（目的の無い記録は、どの目的としても数える） */
+function doneSetsToday(name,goal){
+  const t=todayStr();
+  return data.history.filter(h=>h.date===t&&(h.category||'strength')==='strength'&&h.name===name&&(!goal||!goalName(h.goal)||goalName(h.goal)===goal)).reduce((a,h)=>a+h.sets.length,0);
+}
+/* ----- マニュアル：部位タブ（すべて＋種目のある部位） ----- */
+function renderPartTabs(){
+  const wrap=document.getElementById('partTabs'); if(!wrap)return;
+  const counts={all:data.menu.length}; PARTS.forEach(p=>counts[p.k]=0);
+  data.menu.forEach(ex=>{ const g=exGroup(ex); counts[g]=(counts[g]||0)+1; });
+  // 7部位すべてを常に表示（種目が無い部位も、追加時の受け皿として選べる）
+  const tabs=[{k:'all',label:'すべて'}].concat(PARTS.map(p=>({k:p.k,label:p.label})));
+  const lastP=lastTrainedByPart(); // v0.6 A-1：部位タブにも「前回から何日」
+  const dtx=k=>{ const ds=lastP[k]; return (k==='all'||ds==null||ds>=999)?'':`<span style="font-size:11px;margin-left:4px;opacity:.85;${ds>=7?'color:var(--warn);font-weight:700':''}">${ds===0?'今日':ds+'日前'}</span>`; };
+  wrap.innerHTML=tabs.map(t=>`<button class="subtab${curPart===t.k?' on':''}" onclick="selectPart('${t.k}')">${t.label}<span class="cnt">${counts[t.k]||0}</span>${dtx(t.k)}</button>`).join('');
+}
+function selectPart(k){ curPart=k; renderPartTabs(); renderManualList(); }
+/* ----- マニュアル：種目カード ----- */
+const manGoal={};                                   // 種目ごとに、いま選んでいる目的（アプリを閉じると主な目的に戻る）
+function manSpec(ex){ const g=manGoal[ex.id]; return goalSpec(ex, g&&exGoals(ex).indexOf(g)>=0?g:mainGoal(ex)); }
+function pickManGoal(id,g){
+  const ex=data.menu.find(e=>e.id===id); if(!ex)return;
+  if(exGoals(ex).indexOf(g)<0){ alert(g+'：'+goalNgReason(ex,g)); return; }
+  manGoal[id]=g; renderManualList();
+}
+function renderManualList(){
+  const wrap=document.getElementById('menuList'); if(!wrap)return; wrap.innerHTML='';
+  const list=data.menu.filter(ex=> curPart==='all' || exGroup(ex)===curPart);
+  if(list.length===0){ wrap.innerHTML='<div class="card muted small">この部位の種目はまだありません。「＋ 種目を追加」で登録できます。</div>'; return; }
+  list.forEach(ex=>{
+    const todayDone=doneSetsToday(ex.name), sp=manSpec(ex);
+    const c=document.createElement('div'); c.className='card';
+    c.innerHTML=`
+      <div class="row between">
+        <div><div style="font-size:17px;font-weight:700">${esc(ex.name)} <span class="pill" style="vertical-align:middle">${partLabel(exGroup(ex))}</span></div>
+        <div class="small muted">${ex.home?'🏠 家でもできる ／ ':''}${esc(stripTag(ex.part))}</div></div>
+        ${todayDone>0?`<span class="done-badge">✓ ${todayDone}セット</span>`:''}
+      </div>
+      <div style="margin-top:8px">${goalChips(ex,sp.goal,"pickManGoal.bind(null,'"+ex.id+"')")}</div>
+      <div class="row between" style="margin-top:8px">
+        <span class="pill">${sp.w}kg × ${sp.reps} × ${sp.sets}セット</span>
+        <span class="pill">テンポ ${sp.tempo.join('-')}</span>
+        <span class="pill">休憩 ${sp.rest}s</span>
+      </div>
+      ${sp.first?`<div class="small" style="color:var(--warn);margin-top:6px">${sp.goal}は初回です。重さは目安なので、1セット目は試しにしてください</div>`:''}
+      <div class="row" style="gap:8px;margin-top:12px">
+        <button class="btn sm" style="flex:1" onclick="startExercise('${ex.id}')">開始</button>
+        <button class="btn ghost sm" style="width:auto" onclick="editExercise('${ex.id}')">編集</button>
+      </div>`;
+    wrap.appendChild(c);
+  });
+}
+
+/* ===== 種目編集 ===== */
+let editId=null;
+function addExercise(){editId=null; openEdit({name:'',part:'',w:20,reps:10,sets:3,tempo:[3,1,1,0],rest:90});}
+function editExercise(id){editId=id; openEdit(data.menu.find(e=>e.id===id));}
+function openEdit(ex){
+  showModal(`
+    <h3>${editId?'種目を編集':'種目を追加'}</h3>
+    <label class="fld">種目名</label><input id="e_name" value="${esc(ex.name)}">
+    <label class="fld">部位タブ（マニュアルの分類）</label>
+    <select id="e_group">${PARTS.map(p=>`<option value="${p.k}"${exGroup(ex)===p.k?' selected':''}>${p.label}</option>`).join('')}</select>
+    <label class="fld">主な目的（下の重量・回数・テンポは、この目的のものです）</label>
+    <select id="e_goal">${GOALS.map(g=>`<option value="${g}"${mainGoal(ex)===g?' selected':''}>${g}</option>`).join('')}</select>
+    <label class="fld">ほかに選べる目的</label>
+    <div class="row" style="gap:14px;margin:4px 0 2px">${GOALS.map(g=>`<label class="small" style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="e_g_${g}" style="width:auto"${exGoals(ex).indexOf(g)>=0?' checked':''}>${g}</label>`).join('')}</div>
+    <label class="fld">家でもできる（器具なし）</label>
+    <select id="e_home"><option value="0"${!ex.home?' selected':''}>いいえ</option><option value="1"${ex.home?' selected':''}>はい（「自宅」の日のメニューに出す）</option></select>
+    <label class="fld">部位の詳細（自由記入）</label><input id="e_part" value="${esc(ex.part)}" placeholder="例: 胸・三頭">
+    <div class="grid3">
+      <div><label class="fld">重量kg</label><input id="e_w" type="number" step="0.5" value="${ex.w}"></div>
+      <div><label class="fld">Reps</label><input id="e_reps" type="number" value="${ex.reps}"></div>
+      <div><label class="fld">セット</label><input id="e_sets" type="number" value="${ex.sets}"></div>
+    </div>
+    <label class="fld">テンポ（下ろす-下静止-挙げる-上静止）</label>
+    <div class="grid4">
+      <input id="e_t0" type="number" value="${ex.tempo[0]}"><input id="e_t1" type="number" value="${ex.tempo[1]}">
+      <input id="e_t2" type="number" value="${ex.tempo[2]}"><input id="e_t3" type="number" value="${ex.tempo[3]}">
+    </div>
+    <label class="fld">休憩(秒)</label><input id="e_rest" type="number" value="${ex.rest}">
+    <label class="fld">開始動作（ガイドが最初に行う動き）</label>
+    <select id="e_start">
+      <option value="ecc"${ex.startPhase!=='con'?' selected':''}>下ろす(ネガティブ)から</option>
+      <option value="con"${ex.startPhase==='con'?' selected':''}>挙げる(ポジティブ)から</option>
+    </select>
+    <label class="fld">左右別（片脚・片腕ずつ行う種目）</label>
+    <select id="e_uni">
+      <option value="0"${!ex.unilateral?' selected':''}>いいえ（左右まとめて）</option>
+      <option value="1"${ex.unilateral?' selected':''}>はい（左右をそれぞれ記録）</option>
+    </select>
+    <div class="row" style="gap:8px;margin-top:14px">
+      <button class="btn sm" style="flex:1" onclick="saveExercise()">保存</button>
+      ${editId?'<button class="btn danger sm" style="width:auto" onclick="delExercise()">削除</button>':''}
+      <button class="btn ghost sm" style="width:auto" onclick="closeModal()">閉じる</button>
+    </div>`);
+}
+function saveExercise(){
+  const old=editId?(data.menu.find(e=>e.id===editId)||{}):{};
+  const main=val('e_goal'), goals=[main].concat(GOALS.filter(g=>g!==main&&document.getElementById('e_g_'+g).checked));
+  const ptxt=val('e_part'), ex=Object.assign({},old,{id:editId||uid(), name:val('e_name')||'種目', part:tagGoal(ptxt)?('【'+main+'】'+stripTag(ptxt)):ptxt, group:val('e_group'), goals:goals, home:val('e_home')==='1',
+    w:+val('e_w'), reps:+val('e_reps'), sets:+val('e_sets'),
+    tempo:[+val('e_t0'),+val('e_t1'),+val('e_t2'),+val('e_t3')], rest:+val('e_rest'),
+    startPhase:val('e_start'), unilateral:val('e_uni')==='1'});
+  delete manGoal[ex.id];
+  if(editId){const i=data.menu.findIndex(e=>e.id===editId); data.menu[i]=ex;} else data.menu.push(ex);
+  save(); pushMenus(); closeModal(); renderHome();
+}
+function delExercise(){data.menu=data.menu.filter(e=>e.id!==editId); save(); pushMenus(); closeModal(); renderHome();}
+
+/* ===== モーダル ===== */
+function showModal(html){
+  let m=document.getElementById('genModal');
+  if(!m){m=document.createElement('div'); m.className='modal-bg'; m.id='genModal';
+    m.innerHTML='<div class="modal" id="genModalInner"></div>'; document.body.appendChild(m);}
+  document.getElementById('genModalInner').innerHTML=html; m.classList.add('show');
+}
+function closeModal(){const m=document.getElementById('genModal'); if(m)m.classList.remove('show');}
+
+/* ================= 筋トレ 実行 ================= */
+let cur=null;
+function startExercise(id){                  // マニュアル：単独種目（ランナーではない）
+  const ex=data.menu.find(e=>e.id===id); if(!ex)return;
+  runner=null; beginExercise(manSpec(ex));
+}
+/* 今日の記録を、種目名と目的で探す。loose＝目的の入っていない記録（前の版で付けたもの）も同じ種目として引き継ぐ */
+function todayRec(name,goal,loose){
+  const t=todayStr(), a=data.history.filter(h=>h.date===t&&(h.category||'strength')==='strength'&&h.name===name);
+  return a.find(h=>goalName(h.goal)===goal) || (loose?a.find(h=>!goalName(h.goal)):null) || null;
+}
+/* v0.7：実行中に目的を切り替える。もう付けたセットは、前の目的の記録としてそのまま残る */
+function switchGoal(g){
+  if(!cur||g===cur.goal)return;
+  const base=menuByName(cur.ex.name)||cur.ex;
+  if(exGoals(base).indexOf(g)<0&&!(runner&&runner.planGoal&&runner.planGoal[runner.idx]===g)){ alert(g+'：'+goalNgReason(base,g)); return; }
+  if(guideRunning) stopGuide(true);
+  const now=data.history.find(h=>h.sid===cur.sid); if(now&&!goalName(now.goal)){ now.goal=cur.goal; now._dirty=true; save(); }   // 前の版で付けた記録に、いまの目的を付けてから切り替える
+  let ex=null;
+  if(runner){
+    const pi=(data.todayPlan&&data.todayPlan.items||[])[runner.idx];      // 今日のメニューの型に戻すときは、その日の重さを使う
+    const p=pi&&pi.name===cur.ex.name?normEx(pi):null;
+    ex=(p&&p.goal===g)?p:normEx(goalSpec(base,g));
+    ex.id=cur.ex.id; runner.items[runner.idx]=ex;
+  } else { ex=goalSpec(base,g); manGoal[base.id]=g; }
+  beginExercise(ex,true);
+}
+function renderWorkGoal(){
+  const el=document.getElementById('workGoal'); if(!el||!cur)return;
+  const base=menuByName(cur.ex.name)||cur.ex, st=GOAL_STD[cur.goal];
+  const others=GOALS.filter(g=>g!==cur.goal).map(g=>{ const r=todayRec(cur.ex.name,g); return r&&r.sets.length?`${g} ${r.sets.length}セット`:''; }).filter(Boolean);
+  el.innerHTML=`<div class="row between"><b>目的</b><span class="small muted">${cur.goal}の目安 ${st.range}</span></div>
+    <div style="margin-top:8px">${goalChips(base,cur.goal,'switchGoal')}</div>
+    ${cur.ex.first?`<div class="small" style="color:var(--warn);margin-top:8px">${cur.goal}は初回です。重さは目安なので、1セット目は試しにしてください</div>`:''}
+    ${others.length?`<div class="small muted" style="margin-top:8px">今日の別の目的の記録：${others.join('・')}（残っています）</div>`:''}`;
+}
+function beginExercise(ex,keepGoal){                   // 種目オブジェクトを直接受けて実行画面へ（ランナーからも使用）
+  initAudio();
+  if(!Array.isArray(ex.tempo)) ex.tempo=parseTempoStr(ex.tempo);
+  const goal=goalName(ex.goal)||tagGoal(ex.part)||mainGoal(menuByName(ex.name)||ex);
+  const rec=todayRec(ex.name,goal,!keepGoal);
+  cur={ex, goal, strict:!!keepGoal, sid:rec?rec.sid:null, logged: rec? rec.sets.slice() : []};   // 当日の既存記録を引き継ぐ（再オープンで消えない）
+  document.getElementById('workName').textContent=ex.name;
+  const target=ex.sets*(ex.unilateral?2:1);
+  document.getElementById('workTarget').textContent=`目標 ${ex.w}kg × ${ex.reps}回 × ${ex.sets}セット${ex.unilateral?'（左右別・計'+target+'本）':''} ／ ${stripTag(ex.part)||partLabel(exGroup(ex))}`;
+  renderWorkGoal();
+  document.getElementById('tempoLabel').textContent=ex.tempo.join('-');
+  document.getElementById('inWeight').value=ex.w;
+  document.getElementById('inReps').value=ex.reps;
+  document.getElementById('inMemo').value='';
+  { const tk=document.getElementById('inTempoOK'); if(tk) tk.value='1'; renderTempoWhy(); } // v0.6.1 C-3: 種目が変わったら「守れた」に戻す（同じ種目のセット間は引き継ぐ）
+  setRPE(8); refreshSetUI(); resetGuideUI(); renderRunBar();
+  document.getElementById('prepSel').value=String((data.settings&&data.settings.prepSec)||0);
+  go('work');
+}
+let curSide='左';
+function applySideUI(){
+  const row=document.getElementById('sideRow'); if(!row||!cur)return;
+  if(cur.ex.unilateral){
+    row.style.display='block';
+    curSide=(cur.logged.length%2===0)?'左':'右';
+    document.querySelectorAll('#sideSeg button').forEach(b=>b.classList.toggle('on',b.textContent===curSide));
+  } else row.style.display='none';
+}
+function setSide(s,el){ curSide=s; document.querySelectorAll('#sideSeg button').forEach(b=>b.classList.remove('on')); el.classList.add('on');
+  const uni=cur&&cur.ex.unilateral; document.getElementById('setNoLabel').textContent=(uni?('次は '+curSide+'・'):'')+(cur.logged.length+1)+(uni?'本目':'セット目'); }
+function refreshSetUI(){
+  applySideUI();
+  const uni=cur.ex.unilateral, target=cur.ex.sets*(uni?2:1);
+  document.getElementById('setNoLabel').textContent=(uni?('次は '+curSide+'・'):'')+(cur.logged.length+1)+(uni?'本目':'セット目');
+  document.getElementById('loggedCount').textContent=cur.logged.length+' / '+target+(uni?' 本':' セット');
+  const el=document.getElementById('loggedList');
+  if(cur.logged.length===0){el.textContent='まだありません（記録後、各行をタップで修正できます）'; el.className='small muted';}
+  else{el.className='small'; el.innerHTML=cur.logged.map((s,i)=>
+    `<div onclick="openSetEdit(${i})" style="padding:7px 0;border-top:1px solid var(--line);cursor:pointer">${i+1}. ${s.side?('['+s.side+'] '):''}${s.weight}kg × ${s.reps} ／ RPE ${s.rpe} ${s.tempoOK?'✓':'⚠'}${s.memo?' ・'+esc(s.memo):''} <span class="muted">✎修正</span></div>`).join('');}
+}
+function openSetEdit(i){
+  const s=cur.logged[i]; if(!s)return;
+  showModal(`
+    <h3>${i+1}${cur.ex.unilateral?'本目':'セット目'}を修正</h3>
+    <div class="grid3">
+      <div><label class="fld">重量(kg)</label><input id="es_w" type="number" step="0.5" value="${s.weight}"></div>
+      <div><label class="fld">Reps</label><input id="es_r" type="number" value="${s.reps}"></div>
+      <div><label class="fld">RPE</label><input id="es_rpe" type="number" min="1" max="10" value="${s.rpe}"></div>
+    </div>
+    ${cur.ex.unilateral?`<label class="fld">左右</label><select id="es_side"><option ${s.side==='左'?'selected':''}>左</option><option ${s.side==='右'?'selected':''}>右</option></select>`:''}
+    <label class="fld">テンポ</label><select id="es_t"><option value="1" ${s.tempoOK?'selected':''}>守れた</option><option value="0" ${!s.tempoOK?'selected':''}>崩れた</option></select>
+    <label class="fld">メモ</label><input id="es_m" type="text" value="${esc(s.memo||'')}">
+    <div class="row" style="gap:8px;margin-top:14px">
+      <button class="btn sm" style="flex:1" onclick="saveSetEdit(${i})">保存</button>
+      <button class="btn danger sm" style="width:auto" onclick="deleteSet(${i})">削除</button>
+      <button class="btn ghost sm" style="width:auto" onclick="closeModal()">閉じる</button>
+    </div>`);
+}
+function saveSetEdit(i){
+  const s=cur.logged[i]; if(!s)return;
+  s.weight=+val('es_w')||0; s.reps=+val('es_r')||0; s.rpe=+val('es_rpe')||0;
+  s.tempoOK=val('es_t')==='1'; s.memo=val('es_m').trim();
+  if(cur.ex.unilateral){const sd=document.getElementById('es_side'); if(sd)s.side=sd.value;}
+  persistCurrent(); refreshSetUI(); closeModal();
+}
+function deleteSet(i){ cur.logged.splice(i,1); persistCurrent(); refreshSetUI(); closeModal(); }
+let curRPE=8;
+function buildRPE(){
+  const r1=document.getElementById('rpeRow1'), r2=document.getElementById('rpeRow2'); r1.innerHTML=''; r2.innerHTML='';
+  for(let i=1;i<=10;i++){const b=document.createElement('button'); b.textContent=i; b.onclick=()=>setRPE(i); (i<=5?r1:r2).appendChild(b);}
+}
+function setRPE(v){curRPE=v; document.querySelectorAll('#rpeRow1 button,#rpeRow2 button').forEach(b=>b.classList.toggle('on',+b.textContent===v));}
+/* v0.6.3 C-4：「崩れた」の理由を1つ選ぶ。台帳の列は増やさず、メモの頭に［理由］と入れる（朝のコーチはメモを読む） */
+const TEMPO_WHY=[
+  {tag:'［最後の数レップ］',label:'最後の数レップだけ'},
+  {tag:'［途中から合わない］',label:'途中から合わない（重い）'},
+  {tag:'［痛み・違和感で中止］',label:'痛み・違和感で中止'},
+];
+function tempoWhyOf(memo){ return TEMPO_WHY.findIndex(w=>String(memo||'').indexOf(w.tag)===0); }
+function stripTempoWhy(memo){ const i=tempoWhyOf(memo); return i<0?String(memo||''):String(memo).slice(TEMPO_WHY[i].tag.length); }
+function renderTempoWhy(){
+  const box=document.getElementById('tempoWhy'), memo=document.getElementById('inMemo'); if(!box||!memo)return;
+  const broken=val('inTempoOK')==='0';
+  if(!broken) memo.value=stripTempoWhy(memo.value);   // 「守れた」に戻したら理由も消す
+  box.style.display=broken?'block':'none';
+  const on=tempoWhyOf(memo.value);
+  document.getElementById('tempoWhySeg').innerHTML=TEMPO_WHY.map((w,i)=>`<button type="button" class="${i===on?'on':''}" style="font-size:12px;line-height:1.35;padding:9px 4px" onclick="pickTempoWhy(${i})">${w.label}</button>`).join('');
+}
+function pickTempoWhy(i){
+  const memo=document.getElementById('inMemo'), was=tempoWhyOf(memo.value), rest=stripTempoWhy(memo.value);
+  memo.value=(was===i?'':TEMPO_WHY[i].tag)+rest;      // もう一度押すと取り消し
+  renderTempoWhy();
+}
+function logSet(){
+  const s={weight:+val('inWeight')||0, reps:+val('inReps')||0, rpe:curRPE,
+    tempoOK:val('inTempoOK')==='1', memo:val('inMemo').trim()};
+  if(cur.ex.unilateral) s.side=curSide;
+  cur.logged.push(s); document.getElementById('inMemo').value=''; renderTempoWhy(); refreshSetUI(); persistCurrent();
+  const target=cur.ex.sets*(cur.ex.unilateral?2:1);
+  if(cur.logged.length<target) startRest(cur.ex.rest);
+  renderRunBar();
+}
+function persistCurrent(){
+  const t=todayStr();
+  let rec=cur.sid?data.history.find(h=>h.sid===cur.sid):null;
+  if(!rec) rec=todayRec(cur.ex.name,cur.goal,!cur.strict);
+  if(!rec){rec={date:t,category:'strength',name:cur.ex.name,part:cur.ex.part,tempo:cur.ex.tempo.join('-'),sets:[],sid:'s'+Math.random().toString(36).slice(2,10)}; data.history.push(rec);}
+  rec.goal=cur.goal; cur.sid=rec.sid; rec.sets=cur.logged.slice(); rec._dirty=true; save();
+}
+function finishExercise(){ if(runner){ runnerAdvance(); return; } renderHome(); go('home'); }
+
+/* ===== テンポガイド ===== */
+const PHASES=[
+  {key:0,name:'下ろす',cls:'phase-eccentric',freq:520},
+  {key:1,name:'下で静止',cls:'phase-bottom',freq:660},
+  {key:2,name:'挙げる',cls:'phase-concentric',freq:880},
+  {key:3,name:'上で静止',cls:'phase-top',freq:740},
+];
+let guideTimer=null, prepTimer=null, guideRunning=false, gPractice=false, gInPrep=false;
+let gRep=0, gTargetReps=0, gPhase=0, gElapsed=0, gPhaseLen=0;
+let gSeq=[0,1,2,3], gStep=-1;
+function resetGuideUI(){
+  document.getElementById('phaseTxt').textContent='準備'; document.getElementById('phaseTxt').className='phase';
+  document.getElementById('countTxt').textContent='–'; document.getElementById('barFill').style.width='0%';
+  document.getElementById('repTxt').textContent='0 / '+(cur?cur.ex.reps:0)+' レップ';
+  document.getElementById('guideBtn').textContent='ガイド開始'; document.getElementById('practiceBtn').textContent='テンポ確認（練習）';
+}
+function changePrep(v){ if(!data.settings)data.settings={}; data.settings.prepSec=+v; save(); pushSettings(); }
+function toggleGuide(practice){ if(guideRunning){ stopGuide(true); return; } startGuide(!!practice); }
+function startGuide(practice){
+  initAudio(); if(!cur)return;
+  gPractice=practice;
+  gTargetReps=gPractice?999:(+val('inReps')||cur.ex.reps);
+  gSeq=(cur.ex.startPhase==='con')?[2,3,0,1]:[0,1,2,3];
+  gRep=0; gStep=-1; gCueRep=-1; guideRunning=true;
+  document.getElementById(gPractice?'practiceBtn':'guideBtn').textContent='停止';
+  const prep=gPractice?0:((data.settings&&+data.settings.prepSec)||0); // v0.6 C-1：練習は待たずにすぐ始める
+  if(prep>0) startPrep(prep); else beginReps();
+}
+function startPrep(sec){
+  gInPrep=true;
+  const pt=document.getElementById('phaseTxt'); pt.textContent='準備して…'; pt.className='phase phase-bottom';
+  document.getElementById('repTxt').textContent=gPractice?'練習':('1 / '+gTargetReps+' レップ');
+  document.getElementById('barFill').style.width='0%';
+  let left=sec; document.getElementById('countTxt').textContent=left; beep(500,0.12,'count');
+  prepTimer=setInterval(()=>{ left--;
+    if(left>0){document.getElementById('countTxt').textContent=left; beep(600,0.12,'count');}
+    else{clearInterval(prepTimer); prepTimer=null; gInPrep=false; beep(990,0.18,'count'); beginReps();}
+  },1000);
+}
+function beginReps(){ requestWake(); gStep=-1; nextPhase(); guideTimer=setInterval(tickGuide,100); }
+function nextPhase(){
+  let tries=0;
+  do{ gStep++;
+    if(gStep>3){ gStep=0; gRep++; if(gRep>=gTargetReps){ finishGuide(); return; } }
+    gPhase=gSeq[gStep];
+    gPhaseLen=cur.ex.tempo[gPhase]; tries++;
+  }while(gPhaseLen<=0 && tries<8);
+  if(gPhaseLen<=0){ finishGuide(); return; }
+  gElapsed=0; const p=PHASES[gPhase];
+  document.getElementById('phaseTxt').textContent=p.name; document.getElementById('phaseTxt').className='phase '+p.cls;
+  document.getElementById('repTxt').textContent=gPractice?('練習 '+(gRep+1)+'回目'):((gRep+1)+' / '+gTargetReps+' レップ');
+  repCue(p);
+}
+/* v0.6 C-2：耳だけで「あと何回か」が分かる音。練習では鳴らさない */
+let gCueRep=-1;
+function beepN(freq,n){ for(let i=0;i<n;i++) setTimeout(()=>beep(freq,0.07,'last',n), i*110); }
+function cueCount(freq){ beep(freq,0.12,'count'); }
+function cueLastRep(){ beep(660,0.12,'last',2); setTimeout(()=>beep(880,0.12,'last',2),150); setTimeout(()=>beep(1180,0.22,'last',2),300); }   // 最後の1回の頭：上がる3音
+function cueFinish(){ beep(990,0.18,'last',2); setTimeout(()=>beep(1240,0.2,'last',2),180); }
+function repCue(p){
+  if(gPractice){ cueCount(p.freq); return; }
+  const left=gTargetReps-gRep; const firstOfRep=(gCueRep!==gRep); gCueRep=gRep;
+  if(left===1){
+    if(firstOfRep) cueLastRep();
+    else beepN(p.freq,3);
+  } else if(left<=3 && gTargetReps>3){ beepN(p.freq,2); }
+  else cueCount(p.freq);
+}
+function tickGuide(){
+  gElapsed+=0.1; const remain=Math.max(0,gPhaseLen-gElapsed);
+  document.getElementById('countTxt').textContent=remain.toFixed(1);
+  document.getElementById('barFill').style.width=Math.min(100,(gElapsed/gPhaseLen)*100)+'%';
+  if(gElapsed>=gPhaseLen){ document.getElementById('barFill').style.width='0%'; nextPhase(); }
+}
+function stopGuideTimers(){ if(guideTimer)clearInterval(guideTimer); guideTimer=null; if(prepTimer)clearInterval(prepTimer); prepTimer=null; gInPrep=false; }
+function finishGuide(){
+  guideRunning=false; stopGuideTimers(); releaseWakeIfIdle();
+  document.getElementById('guideBtn').textContent='ガイド開始'; document.getElementById('practiceBtn').textContent='テンポ確認（練習）';
+  if(gPractice){document.getElementById('phaseTxt').textContent='練習おわり'; document.getElementById('phaseTxt').className='phase phase-top'; document.getElementById('countTxt').textContent='✓'; return;}
+  document.getElementById('phaseTxt').textContent='完了！記録しよう'; document.getElementById('phaseTxt').className='phase phase-top';
+  document.getElementById('countTxt').textContent='✓'; cueFinish();
+}
+function stopGuide(reset){
+  guideRunning=false; stopGuideTimers(); releaseWakeIfIdle();
+  document.getElementById('guideBtn').textContent='ガイド開始'; document.getElementById('practiceBtn').textContent='テンポ確認（練習）';
+  if(reset)resetGuideUI();
+}
+
+/* ===== 休憩タイマー ===== */
+let restTimer=null, restLeft=0;
+function startRest(sec){
+  restLeft=sec; document.getElementById('restModal').classList.add('show'); updateRestUI(); requestWake();
+  if(restTimer)clearInterval(restTimer);
+  restTimer=setInterval(()=>{ restLeft--; updateRestUI();
+    if(restLeft<=3&&restLeft>0)beep(700,0.12);
+    if(restLeft<=0){ beep(990,0.2,'',2); setTimeout(()=>beep(1240,0.25,'',2),200); endRest(); }
+  },1000);
+}
+function updateRestUI(){document.getElementById('restTime').textContent=Math.max(0,restLeft);}
+function addRest(d){restLeft=Math.max(0,restLeft+d); updateRestUI();}
+function endRest(){
+  if(restTimer)clearInterval(restTimer); restTimer=null;
+  document.getElementById('restModal').classList.remove('show'); releaseWakeIfIdle();
+  showCount();                               // v0.7.2：いちばん上ではなく、カウントが見える位置へ
+  const auto=!data.settings||data.settings.autoGuide!==false;
+  const target=cur?cur.ex.sets*(cur.ex.unilateral?2:1):0;
+  if(cur && auto && document.getElementById('work').classList.contains('active') && cur.logged.length<target){
+    setTimeout(()=>{ if(!guideRunning) startGuide(false); }, 350);
+  }
+}
+
+</script>
+<script>
+/* ================= ストレッチ：やり方ライブラリ =================
+   「何をすればいいか分からない」を解消するための手順・注意・参考動画。
+   優先順位： プラン項目に埋め込まれた how/url（AIコーチが出したもの）
+            → data.stretchLib[名前]（自分で編集したもの・台帳へ同期）
+            → 下の組み込み定義（既定）
+            → 名前からYouTube検索リンクを生成（未知の種目でも必ず何か出す） */
+const STRETCH_HOWTO = {
+  '胸を開くストレッチ': {
+    how:['壁の角（または柱・ドア枠）に、ひじを肩の高さで90°に曲げて前腕をつける',
+         '同じ側の足を半歩前に出す',
+         '胸を張ったまま、体をゆっくり反対側へ回していく',
+         '胸の前がじんわり伸びるところで止めて、深呼吸しながらキープ'],
+    feel:'胸の前（大胸筋・小胸筋）。巻き肩の直接の原因になる場所',
+    caution:'ひじは肩の高さまで。痛みが出る手前で必ず止める。反動はつけない',
+    q:'胸のストレッチ 大胸筋 壁 巻き肩'
+  },
+  '胸椎モビリティ（回旋・伸展）': {
+    how:['横向きに寝て、股関節とひざを90°に曲げる',
+         '両腕を胸の前でまっすぐ前へ伸ばし、手のひらを合わせる',
+         '下の手で上のひざを押さえたまま、上の腕を「本を開くように」反対側へゆっくり開く',
+         '胸から回す意識で開ききったら2〜3秒止め、ゆっくり戻す（左右10回ずつ）'],
+    feel:'背中の真ん中（胸椎）の回旋。首や腰ではなく胸から回すのがコツ',
+    caution:'腰をひねって代償しない（ひざは動かさない）。肩に痛みが出る角度までは開かない',
+    q:'胸椎 モビリティ オープンブック やり方'
+  },
+  '肩後面ストレッチ（クロスボディ）': {
+    how:['伸ばす側の腕を、胸の前で体の反対側へまっすぐ伸ばす',
+         '反対の手を「ひじの少し手前（上腕）」に添える',
+         '肩をすくめずに下げたまま、腕を体へ引き寄せる',
+         '肩の後ろが伸びるところでキープ'],
+    feel:'肩の後ろ側（三角筋後部・後方関節包）',
+    caution:'ひじ関節を押さない。肩に違和感が出たらすぐ中止し、その日は行わない',
+    q:'肩 ストレッチ クロスボディ 三角筋後部'
+  },
+  '股関節屈筋ストレッチ': {
+    how:['片ひざ立ちになる（後ろのひざはマットやタオルの上）',
+         'お尻を軽く締めて、骨盤を後ろに傾ける（腰を反らせない）',
+         'その姿勢のまま、重心をゆっくり前へ移す',
+         '後ろ足の脚の付け根が伸びるところでキープ'],
+    feel:'後ろ足の脚の付け根（腸腰筋）。反り腰・座り姿勢の対策',
+    caution:'腰が反ると効かないうえ腰を痛める。足首が痛むときは後ろ足のつま先を寝かせる',
+    q:'腸腰筋 ストレッチ ランジ 反り腰'
+  },
+  '足首モビリティ（背屈）': {
+    how:['壁の前に立ち、片足のつま先を壁から指2〜3本ぶん離す',
+         'かかとを床につけたまま、ひざを壁へまっすぐ近づける',
+         'かかとが浮かない・ひざが内に入らない最大位置で2秒キープ',
+         'ゆっくり戻す。左右10回ずつ（届いたら足を少しずつ後ろへ）'],
+    feel:'足首の前〜ふくらはぎ。しゃがみ・着地の安定に直結',
+    caution:'腫れ・熱感・押したときの痛みがある間は行わない。痛みのない範囲だけ。左右差をメモに残す',
+    q:'足首 背屈 ニートゥーウォール モビリティ'
+  },
+  '片足バランス': {
+    how:['片足で立ち、反対の足を軽く浮かせる',
+         '骨盤を水平に保ち、足の裏全体（親指・小指・かかと）で地面を感じる',
+         'ぐらつくうちは指1本を壁に添えてよい',
+         '慣れたら目を閉じる／床を柔らかくするなどで負荷を上げる'],
+    feel:'足首まわりと体幹の安定。足首を守る基本',
+    caution:'足首に痛みがある日は、痛みが出ない範囲で。硬く平らな床で行う',
+    q:'片足立ち バランス 足首 捻挫 予防'
+  },
+  'プランク（体幹）': {
+    how:['前腕とつま先で体を支える。ひじは肩の真下',
+         '頭・背中・お尻・かかとを一直線に',
+         'お腹とお尻を軽く締め、呼吸は止めない',
+         '腰が落ちる／お尻が上がる前に終える（時間より姿勢が優先）'],
+    feel:'お腹の深層と体幹全体。反り腰対策',
+    caution:'腰に痛みが出たら中止。肩に不安がある日はひざつきプランクに切り替える',
+    q:'プランク やり方 フォーム 体幹'
+  }
+};
+function ytSearch(q){ return 'https://www.youtube.com/results?search_query='+encodeURIComponent(q); }
+/* 名前をキーに、組み込み → 自分の編集 → プラン項目埋め込み の順で重ねる */
+function stretchHowto(s){
+  const name=(s&&s.name)||'';
+  const base=STRETCH_HOWTO[name]||null;
+  const mine=(data.stretchLib&&data.stretchLib[name])||null;
+  const how = (s&&s.how) || (mine&&mine.how) || (base?base.how.map((x,i)=>(i+1)+') '+x).join('\n'):'');
+  const url = (s&&s.url) || (mine&&mine.url) || (base?ytSearch(base.q):ytSearch(name+' ストレッチ やり方'));
+  const caution=(s&&s.caution)||(mine&&mine.caution)||(base?base.caution:'');
+  const feel=(base?base.feel:'')||(mine&&mine.feel)||'';
+  return {how, url, caution, feel, custom:!!mine, known:!!base};
+}
+function howtoHtml(s){
+  const h=stretchHowto(s);
+  const steps=(h.how||'').split('\n').filter(x=>x.trim()!=='');
+  return `<div class="howto">
+    ${steps.length?`<ol>${steps.map(x=>`<li>${esc(x.replace(/^\s*\d+[)\.]\s*/,''))}</li>`).join('')}</ol>`
+      :`<p class="hint">手順はまだ登録されていません。動画で確認するか、「編集」から手順を書いておけます（朝のAIコーチに書いてもらうこともできます）。</p>`}
+    ${h.feel?`<div class="small" style="margin-top:6px"><b>効いている場所</b>：${esc(h.feel)}</div>`:''}
+    ${h.caution?`<div class="steps-note">⚠ ${esc(h.caution)}</div>`:''}
+    <a class="btn ghost sm linkbtn" href="${esc(h.url)}" target="_blank" rel="noopener">▶ 動画で見る${h.known||h.custom?'':'（検索）'}</a>
+  </div>`;
+}
+function openHowto(name){
+  const s=(data.stretchMenu||[]).find(x=>x.name===name) || (stPlanItems().find(x=>x.name===name)) || {name};
+  showModal(`<h3>${esc(name)}</h3>${howtoHtml(s)}
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="btn purple sm" style="flex:1" onclick="closeModal();startStretchByName('${esc(name)}')">このストレッチを始める</button>
+      <button class="btn ghost sm" style="width:auto" onclick="closeModal()">閉じる</button>
+    </div>`);
+}
+
+/* ================= ストレッチ画面（AI自動 / マニュアル） ================= */
+let stretchMode='auto';
+function setStretchMode(m,el){
+  stretchMode=m;
+  document.querySelectorAll('#stModeSeg button').forEach(b=>b.classList.remove('on'));
+  if(el)el.classList.add('on'); else document.querySelectorAll('#stModeSeg button').forEach(b=>{ if(b.getAttribute('onclick').indexOf("'"+m+"'")>=0)b.classList.add('on'); });
+  document.getElementById('stAutoView').style.display = m==='auto'?'block':'none';
+  document.getElementById('stManualView').style.display = m==='manual'?'block':'none';
+  renderStretch(); window.scrollTo(0,0);
+}
+function renderStretch(){
+  const seg=document.getElementById('stModeSeg');
+  if(seg) seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on', b.getAttribute('onclick').indexOf("'"+stretchMode+"'")>=0));
+  const av=document.getElementById('stAutoView'), mv=document.getElementById('stManualView');
+  if(av)av.style.display=stretchMode==='auto'?'block':'none';
+  if(mv)mv.style.display=stretchMode==='manual'?'block':'none';
+  renderStretchAuto(); renderStretchManual();
+}
+/* ----- AI自動：今日のストレッチ（todayPlan.stretch に相乗り） ----- */
+function stPlan(){ const tp=data.todayPlan; return (tp && tp.date===todayStr() && tp.stretch && (tp.stretch.items||[]).length)?tp.stretch:null; }
+function stPlanItems(){ const p=stPlan(); return p?p.items:[]; }
+function normSt(it){ return {id:it.id||('st_'+uid()), name:it.name||'ストレッチ', region:it.region||'', hold:+it.hold||30,
+  sets:+it.sets||2, purpose:it.purpose||'', how:it.how||'', url:it.url||'', caution:it.caution||'', reason:it.reason||''}; }
+function stDoneToday(name){
+  const t=todayStr();
+  return (data.history||[]).filter(h=>h.date===t&&h.category==='stretch'&&h.name===name).reduce((a,h)=>a+h.sets.length,0);
+}
+function renderStretchAuto(){
+  const wrap=document.getElementById('stAutoView'); if(!wrap)return;
+  const p=stPlan(), ci=todaysCheckin();
+  if(!p){
+    wrap.innerHTML=`<div class="card">
+      <div class="row between"><b>今日のストレッチ</b><span class="pill">未作成</span></div>
+      <p class="hint">${ci?'今朝の体調と今日のトレーニング内容から、必要なストレッチを組み立てます。朝のAIコーチが手順つきで仕上げます。'
+                        :'今朝のコンディションを入力すると、今日必要なストレッチを自動で組み立てられます。'}</p>
+      ${ci?`<button class="btn purple" onclick="buildStretchPlan(true)">今日のストレッチを作る</button>`
+          :`<button class="btn" onclick="go('checkin')">今朝の体調を入力する</button>
+            <button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="buildStretchPlan(true)">体調なしで作る（基本メニュー）</button>`}
+    </div>`;
+    return;
+  }
+  const items=p.items.map(normSt);
+  const allDone=items.every(x=>stDoneToday(x.name)>0);
+  let html=`<div class="card">
+    <div class="row between"><b>今日のストレッチ</b><span class="pill">${p.byAI?'AIコーチ':'仮（コーチ調整待ち）'}</span></div>
+    ${p.title?`<div style="font-weight:700;margin-top:4px">${esc(p.title)}</div>`:''}
+    ${p.note?`<p class="hint">${esc(p.note)}</p>`:''}
+    <div style="margin-top:8px">`;
+  items.forEach((s,i)=>{
+    const done=stDoneToday(s.name)>0;
+    html+=`<div class="stepitem${done?' done':''}">
+      <div class="stepnum">${done?'✓':(i+1)}</div>
+      <div class="stepbody">
+        <div class="nm">${esc(s.name)}</div>
+        <div class="small muted">${s.hold}秒 × ${s.sets}セット${s.region?' ・ '+esc(s.region):''}</div>
+        ${s.reason?`<div class="small" style="color:var(--accent2)">${esc(s.reason)}</div>`:''}
+        <a class="small" style="cursor:pointer;color:var(--purple)" onclick="openHowto('${esc(s.name)}')">やり方・動画を見る</a>
+      </div>
+      <button class="btn ghost sm" style="width:auto" onclick="startStretchRunner(${i})">▶</button>
+    </div>`;
+  });
+  html+=`</div>
+    <button class="btn purple" style="margin-top:6px" onclick="startStretchRunner(0)">${allDone?'もう一度 通しで行う':'▶ 通しで開始（順番は途中で選べます）'}</button>
+    <button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="buildStretchPlan(true)">今日の分を組み直す</button>
+  </div>`;
+  wrap.innerHTML=html;
+}
+/* ----- マニュアル：登録ずみストレッチ一覧 ----- */
+function renderStretchManual(){
+  const wrap=document.getElementById('stretchList'); if(!wrap)return; wrap.innerHTML='';
+  if(!data.stretchMenu||data.stretchMenu.length===0){wrap.innerHTML='<div class="card muted">「＋ ストレッチを追加」で登録できます。</div>'; return;}
+  data.stretchMenu.forEach(s=>{
+    const done=stDoneToday(s.name);
+    const c=document.createElement('div'); c.className='card';
+    c.innerHTML=`
+      <div class="row between">
+        <div><div style="font-size:17px;font-weight:700">${esc(s.name)}</div>
+        <div class="small muted">${esc(s.region||'')}${s.purpose?' ／ 目的: '+esc(s.purpose):''}</div></div>
+        ${done>0?`<span class="done-badge">✓ ${done}セット</span>`:''}
+      </div>
+      <div class="row between" style="margin-top:8px"><span class="pill">保持 ${s.hold}秒 × ${s.sets}セット</span></div>
+      <div class="row" style="gap:8px;margin-top:12px">
+        <button class="btn purple sm" style="flex:1" onclick="startStretch('${s.id}')">開始</button>
+        <button class="btn ghost sm" style="width:auto" onclick="openHowto('${esc(s.name)}')">やり方</button>
+        <button class="btn ghost sm" style="width:auto" onclick="editStretch('${s.id}')">編集</button>
+      </div>`;
+    wrap.appendChild(c);
+  });
+}
+/* ----- 登録・編集（手順と動画URLも編集できる） ----- */
+let stEditId=null;
+function addStretch(){stEditId=null; openStEdit({name:'',region:'',hold:30,sets:2,purpose:''});}
+function editStretch(id){stEditId=id; openStEdit(data.stretchMenu.find(s=>s.id===id));}
+function openStEdit(s){
+  const lib=(data.stretchLib&&data.stretchLib[s.name])||{};
+  const base=STRETCH_HOWTO[s.name];
+  const howVal=lib.how||(base?base.how.map((x,i)=>(i+1)+') '+x).join('\n'):'');
+  const urlVal=lib.url||'';
+  showModal(`
+    <h3>${stEditId?'ストレッチを編集':'ストレッチを追加'}</h3>
+    <label class="fld">名前</label><input id="s_name" value="${esc(s.name)}">
+    <label class="fld">部位</label><input id="s_region" value="${esc(s.region||'')}">
+    <label class="fld">目的（姿勢矯正など）</label><input id="s_purpose" value="${esc(s.purpose||'')}">
+    <div class="grid3">
+      <div><label class="fld">保持(秒)</label><input id="s_hold" type="number" value="${s.hold}"></div>
+      <div><label class="fld">セット</label><input id="s_sets" type="number" value="${s.sets}"></div>
+    </div>
+    <label class="fld">やり方の手順（1行に1ステップ）</label>
+    <textarea id="s_how" rows="5" style="width:100%">${esc(howVal)}</textarea>
+    <label class="fld">参考動画URL（空なら名前でYouTube検索）</label><input id="s_url" value="${esc(urlVal)}" placeholder="https://www.youtube.com/watch?v=...">
+    <div class="row" style="gap:8px;margin-top:14px">
+      <button class="btn purple sm" style="flex:1" onclick="saveStretch()">保存</button>
+      ${stEditId?'<button class="btn danger sm" style="width:auto" onclick="delStretch()">削除</button>':''}
+      <button class="btn ghost sm" style="width:auto" onclick="closeModal()">閉じる</button>
+    </div>`);
+}
+function saveStretch(){
+  const s={id:stEditId||uid(), name:val('s_name')||'ストレッチ', region:val('s_region'),
+    purpose:val('s_purpose'), hold:+val('s_hold')||30, sets:+val('s_sets')||1};
+  if(stEditId){const i=data.stretchMenu.findIndex(x=>x.id===stEditId); data.stretchMenu[i]=s;} else data.stretchMenu.push(s);
+  const how=(document.getElementById('s_how')?document.getElementById('s_how').value:'').trim();
+  const url=val('s_url').trim();
+  if(!data.stretchLib)data.stretchLib={};
+  if(how||url){ data.stretchLib[s.name]=Object.assign({},data.stretchLib[s.name]||{},{how:how,url:url}); }
+  else if(data.stretchLib[s.name]) delete data.stretchLib[s.name];
+  save(); pushMenus(); pushStretchLib(); closeModal(); renderStretch();
+}
+function delStretch(){data.stretchMenu=data.stretchMenu.filter(x=>x.id!==stEditId); save(); pushMenus(); closeModal(); renderStretch();}
+
+/* ================= 今日のストレッチを自動生成（体調＋今日のトレ内容から） ================= */
+/* ストレッチ名・部位から、対応する体の部位グループを推定
+   （筋トレ用の inferGroup は「背屈」を"背中"と誤判定するので、ストレッチ専用の判定を先に置く） */
+function stGroupOf(s){
+  const t=(s.name||'')+' '+(s.region||'');
+  if(/足首|背屈|底屈|ふくらはぎ|アキレス|片足|バランス/.test(t)) return 'leg';
+  if(/股関節|腸腰筋|ハム|大腿|臀|お尻|もも/.test(t)) return 'leg';
+  if(/胸椎|胸を開く|大胸|胸・肩前|巻き肩/.test(t)) return 'chest';
+  if(/肩の後面|肩後面|クロスボディ|三角筋|回旋筋|腱板|肩/.test(t)) return 'shoulder';
+  if(/体幹|プランク|コア|デッドバグ|バードドッグ/.test(t)) return 'core';
+  if(/腹直|腹斜|お腹/.test(t)) return 'abs';
+  if(/広背|僧帽|肩甲|背中|腰/.test(t)) return 'back';
+  return inferGroup(s.region||'', s.name||'');
+}
+function painHits(painText){
+  const p=String(painText||'');
+  return { shoulder:/肩/.test(p), ankle:/足首|足関節|捻挫/.test(p), back:/腰|背/.test(p), knee:/膝|ひざ/.test(p) };
+}
+function buildStretchPlan(announce){
+  const ci=todaysCheckin();
+  const lib=(data.stretchMenu||[]).slice();
+  if(!lib.length){ alert('ストレッチの種目が登録されていません。マニュアルモードで追加してください。'); return; }
+  const pain=painHits(ci&&ci.pain);
+  const trained={}; ((data.todayPlan&&data.todayPlan.date===todayStr()&&data.todayPlan.items)||[]).forEach(it=>{ trained[it.group||inferGroup(it.part,it.name)]=true; });
+  const score=s=>{
+    const g=stGroupOf(s); let v=0;
+    const nm=(s.name||'')+(s.region||'');
+    if(/胸|胸椎/.test(nm)) v+=3;                                   // 巻き肩・姿勢は毎日やる価値がある
+    if(trained[g]) v+=3;                                            // 今日鍛えた部位はケアする
+    if(ci&&ci.parts&&ci.parts[g]>=2) v+=2;                          // 張っている部位をほぐす
+    if(pain.ankle&&/足首|バランス/.test(nm)) v+=2;                  // 痛みの申告があるところは"やさしい方"を選ぶ
+    if(pain.shoulder&&/肩|胸/.test(nm)) v+=1;
+    if(pain.back&&/腸腰筋|股関節|体幹|プランク/.test(nm)) v+=1;
+    if(/プランク/.test(nm) && ci && ci.parts && ci.parts.core>=3) v-=3;   // 体幹が強い張りの日は外す
+    if(pain.shoulder&&/クロスボディ|肩後面/.test(nm)) v-=4;         // 肩に痛みがある日は肩の伸ばしは行わない
+    return v;
+  };
+  const ranked=lib.map(s=>({s,v:score(s)})).sort((a,b)=>b.v-a.v);
+  // 同じ部位ばかりに偏らないよう、1部位あたり2種目までで上から採る
+  const cap={}, picked=[];
+  ranked.filter(x=>x.v>0).forEach(x=>{ const g=stGroupOf(x.s); cap[g]=(cap[g]||0);
+    if(picked.length<5 && cap[g]<2){ picked.push(x); cap[g]++; } });
+  // 少なすぎるときだけ、痛みで除外したもの以外から3種目まで補う
+  if(picked.length<3) ranked.forEach(x=>{ if(picked.length<3 && x.v>-3 && picked.indexOf(x)<0) picked.push(x); });
+  const items=picked.map(x=>{
+    const h=stretchHowto(x.s);
+    const g=stGroupOf(x.s);
+    let reason='';
+    if(trained[g]) reason='今日 '+partLabel(g)+' を使うのでセットで';
+    else if(ci&&ci.parts&&ci.parts[g]>=2) reason=partLabel(g)+'に張りがあるため';
+    else if(/胸|胸椎/.test(x.s.name)) reason='巻き肩・姿勢の毎日ケア';
+    return {id:x.s.id, name:x.s.name, region:x.s.region||'', hold:x.s.hold, sets:x.s.sets, purpose:x.s.purpose||'',
+            how:h.how, url:h.url, caution:h.caution, reason:reason};
+  });
+  if(!items.length){ alert('今日のストレッチを組めませんでした。マニュアルモードから選んでください。'); return; }
+  const mins=Math.round(items.reduce((a,s)=>a+(s.hold*s.sets+15*s.sets),0)/60);
+  const covered=[]; items.forEach(x=>{ const g=partLabel(stGroupOf(x)); if(covered.indexOf(g)<0)covered.push(g); });
+  const tp=(data.todayPlan&&data.todayPlan.date===todayStr())?data.todayPlan:{date:todayStr(),title:'',note:'',items:[],byAI:false};
+  tp.date=todayStr();
+  tp.stretch={ title:covered.slice(0,3).join('・')+' のケア ／ '+items.length+'種目・約'+mins+'分',
+    note:'今朝の体調と今日のトレーニング内容から選んだ暫定メニューです。各項目の「やり方・動画を見る」で手順を確認できます。'
+        +(pain.shoulder?' 肩に痛みの申告があるため、肩を伸ばす種目は外しています。':'')
+        +(pain.ankle?' 足首は痛みの出ない範囲で。腫れているうちは背屈モビリティを飛ばしてください。':''),
+    items:items, byAI:false, updatedAt:nowIso() };
+  data.todayPlan=tp; data.meta.todayPlanUpdatedAt=nowIso();
+  save(); pushTodayPlan(); renderStretch();
+  if(announce) setTimeout(()=>alert('今日のストレッチを作りました（'+items.length+'種目・約'+mins+'分）。「通しで開始」で順に進められます。'),60);
+}
+
+/* ================= ストレッチ 実行（保持タイマー＋通しランナー） ================= */
+let stCur=null, holdTimer=null, holdLeft=0, holdRunning=false;
+let stRunner=null;   // {items:[...], idx}
+function startStretch(id){ stRunner=null; const s=(data.stretchMenu||[]).find(x=>x.id===id); if(s) beginStretch(s); }
+function startStretchByName(name){
+  const s=(data.stretchMenu||[]).find(x=>x.name===name) || stPlanItems().map(normSt).find(x=>x.name===name);
+  if(s){ stRunner=null; beginStretch(s); }
+}
+function startStretchRunner(fromIdx){
+  const items=stPlanItems().map(normSt);
+  if(!items.length){ alert('今日のストレッチがありません。'); return; }
+  stRunner={items:items, idx:fromIdx||0};
+  beginStretch(stRunner.items[stRunner.idx]);
+}
+function beginStretch(s){
+  initAudio();
+  stCur={s:s, logged:[]};
+  document.getElementById('stName').textContent=s.name;
+  document.getElementById('stTarget').textContent=`${s.region||''} ／ 保持${s.hold}秒 × ${s.sets}セット`;
+  document.getElementById('stMemo').value='';
+  renderHowCard();
+  resetHoldUI(); refreshStLogged(); renderStRunBar();
+  go('stwork');
+}
+let stHowOpen=true;
+function toggleHowCard(){ stHowOpen=!stHowOpen; renderHowCard(); }
+function renderHowCard(){
+  const hc=document.getElementById('stHowCard'); if(!hc||!stCur)return;
+  hc.style.display='block';
+  hc.innerHTML=`<div class="row between"><b>やり方</b>
+      <button class="btn ghost sm" style="width:auto" onclick="toggleHowCard()">${stHowOpen?'隠す':'手順を見る'}</button></div>`
+    + (stHowOpen?howtoHtml(stCur.s):'');
+}
+function resetHoldUI(){
+  document.getElementById('stPhase').textContent='準備'; document.getElementById('stPhase').className='phase phase-hold';
+  document.getElementById('stCount').textContent=stCur?stCur.s.hold:'–';
+  document.getElementById('stBar').style.width='0%';
+  document.getElementById('stRep').textContent=(stCur?stCur.logged.length:0)+' / '+(stCur?stCur.s.sets:0)+' セット';
+  document.getElementById('stBtn').textContent='保持スタート';
+}
+function toggleHold(){ holdRunning?stopHold(true):startHold(); }
+function startHold(){
+  initAudio(); if(!stCur)return;
+  holdRunning=true; holdLeft=stCur.s.hold; requestWake();
+  const total=stCur.s.hold;
+  document.getElementById('stPhase').textContent='キープ！'; document.getElementById('stPhase').className='phase phase-hold';
+  document.getElementById('stBtn').textContent='停止';
+  beep(740,0.15);
+  updateHoldUI(total);
+  holdTimer=setInterval(()=>{ holdLeft--;
+    if(holdLeft<=3&&holdLeft>0)beep(700,0.12);
+    if(holdLeft<=0){ finishHold(); return; }
+    updateHoldUI(total);
+  },1000);
+}
+function updateHoldUI(total){
+  document.getElementById('stCount').textContent=Math.max(0,holdLeft);
+  document.getElementById('stBar').style.width=Math.min(100,((total-holdLeft)/total)*100)+'%';
+}
+function finishHold(){
+  stopHoldTimer(); holdRunning=false; releaseWakeIfIdle();
+  document.getElementById('stPhase').textContent='OK！記録しよう'; document.getElementById('stPhase').className='phase phase-top';
+  document.getElementById('stCount').textContent='✓'; document.getElementById('stBtn').textContent='保持スタート';
+  beep(990,0.18,'',2); setTimeout(()=>beep(1240,0.2,'',2),180);
+}
+function stopHoldTimer(){ if(holdTimer)clearInterval(holdTimer); holdTimer=null; }
+function stopHold(reset){ holdRunning=false; stopHoldTimer(); releaseWakeIfIdle(); document.getElementById('stBtn').textContent='保持スタート'; if(reset)resetHoldUI(); }
+function logStretchSet(){
+  if(!stCur)return;
+  stCur.logged.push({holdSec:stCur.s.hold, memo:val('stMemo').trim()});
+  document.getElementById('stMemo').value=''; refreshStLogged(); persistStretch(); resetHoldUI(); renderStRunBar();
+}
+function refreshStLogged(){
+  document.getElementById('stRep').textContent=(stCur?stCur.logged.length:0)+' / '+(stCur?stCur.s.sets:0)+' セット';
+  const el=document.getElementById('stLogged');
+  if(!stCur||stCur.logged.length===0){el.textContent='まだありません'; el.className='small muted';}
+  else{el.className='small'; el.innerHTML=stCur.logged.map((x,i)=>`${i+1}. ${x.holdSec}秒${x.memo?' ・'+esc(x.memo):''}`).join('<br>');}
+}
+function persistStretch(){
+  const t=todayStr();
+  let rec=data.history.find(h=>h.date===t&&h.category==='stretch'&&h.name===stCur.s.name);
+  if(!rec){rec={date:t,category:'stretch',name:stCur.s.name,region:stCur.s.region||'',purpose:stCur.s.purpose||'',sets:[],sid:'s'+Math.random().toString(36).slice(2,10)}; data.history.push(rec);}
+  rec.sets=stCur.logged.slice(); rec._dirty=true; save();
+}
+/* 通し実行：終わったら「次はどれ？」を自分で選ぶ（順番は自由） */
+function renderStRunBar(){
+  const bar=document.getElementById('stRunBar'); if(!bar)return;
+  if(!stRunner){ bar.style.display='none'; const b=document.getElementById('stFinishBtn'); if(b)b.textContent='終了'; return; }
+  const items=stRunner.items, doneCnt=items.filter(x=>stDoneToday(x.name)>0).length;
+  bar.style.display='block';
+  bar.innerHTML=`<div class="rt">今日のストレッチ ・ ${doneCnt} / ${items.length} 完了</div>
+    <div class="rn">${esc(stCur?stCur.s.name:'')}</div>
+    <div class="rprog"><div style="width:${Math.round((doneCnt/items.length)*100)}%"></div></div>
+    <button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="openStPicker()">別のストレッチに切り替える</button>`;
+  const b=document.getElementById('stFinishBtn'); if(b)b.textContent=(doneCnt>=items.length)?'今日のストレッチを終える 🎉':'次のストレッチへ ▶';
+}
+function finishStretch(){
+  if(!stRunner){ renderStretch(); go('stretch'); return; }
+  const rest=stRunner.items.filter(x=>stDoneToday(x.name)===0);
+  if(!rest.length){ finishStretchRunner(); return; }
+  openStPicker();
+}
+function openStPicker(){
+  if(!stRunner)return;
+  const items=stRunner.items;
+  const rows=items.map((s,i)=>{
+    const done=stDoneToday(s.name)>0;
+    return `<div class="stepitem${done?' done':''}" style="cursor:pointer" onclick="closeModal();pickStretch(${i})">
+      <div class="stepnum">${done?'✓':(i+1)}</div>
+      <div class="stepbody"><div class="nm">${esc(s.name)}</div><div class="small muted">${s.hold}秒 × ${s.sets}セット</div></div>
+      <span class="pill">${done?'完了':'選ぶ'}</span></div>`;
+  }).join('');
+  showModal(`<h3>次はどれにしますか？</h3>
+    <p class="hint">場所や混み具合に合わせて、好きな順番で進められます。</p>
+    ${rows}
+    <button class="btn ghost sm" style="width:100%;margin-top:10px" onclick="closeModal();finishStretchRunner()">今日のストレッチを終える</button>
+    <button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="closeModal()">戻る</button>`);
+}
+function pickStretch(i){ if(!stRunner)return; stRunner.idx=i; beginStretch(stRunner.items[i]); }
+function finishStretchRunner(){
+  const items=stRunner?stRunner.items:[];
+  const done=items.filter(x=>stDoneToday(x.name)>0).length;
+  stRunner=null; renderStRunBar(); renderStretch(); go('stretch');
+  showModal(`<h3>ストレッチ完了 🧘</h3>
+    <p class="hint">記録は自動で保存・同期されます。</p>
+    <div class="card" style="margin-top:4px"><div class="row between"><span class="muted small">実施</span><b>${done} / ${items.length} 種目</b></div></div>
+    <button class="btn ghost" style="margin-top:12px" onclick="closeModal()">閉じる</button>`);
+}
+</script>
+<script>
+/* ================= タバタ / 休憩 ================= */
+let timerMode='tabata';
+function setTimerMode(m,el){timerMode=m;
+  document.querySelectorAll('#timerModeSeg button').forEach(b=>b.classList.remove('on')); el.classList.add('on');
+  document.getElementById('tabataCfg').style.display=m==='tabata'?'block':'none';
+  document.getElementById('restCfg').style.display=m==='rest'?'block':'none'; stopTabata();
+}
+let tbTimer=null, tbRunning=false, tbSeq=[], tbIdx=0, tbLeft=0;
+let activeTabata=null, lastTbCfg={work:20,rest:10,rounds:8}, tbCompletedWork=0, tbRecorded=false;
+
+/* ===== タバタ種目の登録 ===== */
+function renderTabataMenu(){
+  const wrap=document.getElementById('tabataMenuList'); if(!wrap)return; wrap.innerHTML='';
+  if(data.tabataMenu.length===0){wrap.innerHTML='<div class="small muted" style="padding:4px 0">まだ種目がありません。下のボタンで追加できます。</div>';}
+  data.tabataMenu.forEach(t=>{
+    const sel=activeTabata&&activeTabata.id===t.id;
+    const d=document.createElement('div'); d.className='card'; d.style.padding='10px'; d.style.marginBottom='8px';
+    if(sel)d.style.borderColor='var(--accent)';
+    d.innerHTML=`<div class="row between"><div><b>${esc(t.name)}</b> ${sel?'<span class="pill" style="color:var(--accent)">選択中</span>':''}
+        <div class="small muted">${t.work}秒運動 / ${t.rest}秒休憩 × ${t.rounds}本${t.note?' ・'+esc(t.note):''}</div></div></div>
+      <div class="row" style="gap:8px;margin-top:8px">
+        <button class="btn sm" style="flex:1" onclick="selectTabata('${t.id}')">この種目を使う</button>
+        <button class="btn ghost sm" style="width:auto" onclick="editTabata('${t.id}')">編集</button>
+      </div>`;
+    wrap.appendChild(d);
+  });
+}
+function selectTabata(id){
+  const t=data.tabataMenu.find(x=>x.id===id); if(!t)return;
+  activeTabata=t;
+  document.getElementById('tWork').value=t.work; document.getElementById('tRest').value=t.rest; document.getElementById('tRounds').value=t.rounds;
+  document.getElementById('tbSelName').textContent='種目: '+t.name;
+  stopTabata(); renderTabataMenu();
+}
+let tbEditId=null;
+function addTabata(){tbEditId=null; openTbEdit({name:'',work:20,rest:10,rounds:8,note:''});}
+function editTabata(id){tbEditId=id; openTbEdit(data.tabataMenu.find(t=>t.id===id));}
+function openTbEdit(t){
+  showModal(`
+    <h3>${tbEditId?'タバタ種目を編集':'タバタ種目を追加'}</h3>
+    <label class="fld">種目名（動作）</label><input id="tb_name" value="${esc(t.name)}" placeholder="例: バーピー">
+    <label class="fld">メモ（部位・狙いなど）</label><input id="tb_note" value="${esc(t.note||'')}">
+    <div class="grid3">
+      <div><label class="fld">運動(秒)</label><input id="tb_w" type="number" value="${t.work}"></div>
+      <div><label class="fld">休憩(秒)</label><input id="tb_r" type="number" value="${t.rest}"></div>
+      <div><label class="fld">本数</label><input id="tb_n" type="number" value="${t.rounds}"></div>
+    </div>
+    <div class="row" style="gap:8px;margin-top:14px">
+      <button class="btn sm" style="flex:1" onclick="saveTabata()">保存</button>
+      ${tbEditId?'<button class="btn danger sm" style="width:auto" onclick="delTabata()">削除</button>':''}
+      <button class="btn ghost sm" style="width:auto" onclick="closeModal()">閉じる</button>
+    </div>`);
+}
+function saveTabata(){
+  const t={id:tbEditId||uid(), name:val('tb_name')||'タバタ', note:val('tb_note'),
+    work:+val('tb_w')||20, rest:+val('tb_r')||10, rounds:+val('tb_n')||8};
+  if(tbEditId){const i=data.tabataMenu.findIndex(x=>x.id===tbEditId); data.tabataMenu[i]=t; if(activeTabata&&activeTabata.id===t.id)activeTabata=t;}
+  else data.tabataMenu.push(t);
+  save(); pushMenus(); closeModal(); renderTabataMenu();
+}
+function delTabata(){data.tabataMenu=data.tabataMenu.filter(x=>x.id!==tbEditId); if(activeTabata&&activeTabata.id===tbEditId)activeTabata=null; save(); pushMenus(); closeModal(); renderTabataMenu();}
+
+function buildTabataSeq(){
+  tbSeq=[]; tbCompletedWork=0; tbRecorded=false;
+  if(timerMode==='rest'){ tbSeq.push({label:'休憩',sec:+val('rSec')||60,work:false}); return; }
+  const w=+val('tWork')||20, r=+val('tRest')||10, n=+val('tRounds')||8;
+  lastTbCfg={work:w,rest:r,rounds:n};
+  for(let i=0;i<n;i++){ tbSeq.push({label:'運動 '+(i+1)+'/'+n,sec:w,work:true}); if(i<n-1)tbSeq.push({label:'休憩',sec:r,work:false}); }
+}
+function toggleTabata(){ tbRunning?pauseTabata():startTabata(); }
+function startTabata(){
+  initAudio();
+  if(!tbRunning && tbSeq.length===0){ buildTabataSeq(); tbIdx=0; tbLeft=tbSeq[0].sec; }
+  tbRunning=true; requestWake(); document.getElementById('tbBtn').textContent='一時停止'; renderTb(); beep(880,0.15);
+  tbTimer=setInterval(()=>{ tbLeft--;
+    if(tbLeft<=3&&tbLeft>0)beep(700,0.12);
+    if(tbLeft<=0){
+      if(tbSeq[tbIdx]&&tbSeq[tbIdx].work)tbCompletedWork++;
+      tbIdx++;
+      if(tbIdx>=tbSeq.length){ finishTb(); return; }
+      tbLeft=tbSeq[tbIdx].sec; beep(tbSeq[tbIdx].work?1100:600,0.18); }
+    renderTb();
+  },1000);
+}
+function renderTb(){
+  const c=tbSeq[tbIdx]||{label:'準備',sec:0,work:false};
+  document.getElementById('tbPhase').textContent=c.label;
+  document.getElementById('tbPhase').className='phase '+(c.work?'phase-concentric':'phase-bottom');
+  document.getElementById('tbTime').textContent=String(Math.max(0,tbLeft)).padStart(2,'0');
+  document.getElementById('tbRound').textContent=tbSeq.length?('全'+tbSeq.length+'区間中 '+(tbIdx+1)):'';
+}
+function pauseTabata(){tbRunning=false; if(tbTimer)clearInterval(tbTimer); releaseWakeIfIdle(); document.getElementById('tbBtn').textContent='再開';}
+function finishTb(){
+  if(timerMode==='tabata') recordTabataSession(lastTbCfg.rounds);
+  stopTabata();
+  document.getElementById('tbPhase').textContent='終了！'; document.getElementById('tbPhase').className='phase phase-top';
+  beep(990,0.2,'',2); setTimeout(()=>beep(1320,0.3,'',2),220);
+}
+function recordTabataSession(doneRounds){
+  if(tbRecorded||timerMode!=='tabata'||doneRounds<=0) return;
+  const rec={date:todayStr(),category:'tabata',
+    name:(activeTabata&&activeTabata.name)||'タバタ',
+    work:lastTbCfg.work,rest:lastTbCfg.rest,rounds:lastTbCfg.rounds,done:doneRounds,
+    rpe:+val('tbRpe')||0, memo:val('tbMemo').trim(), sid:'s'+Math.random().toString(36).slice(2,10), _dirty:true};
+  data.history.push(rec); save(); tbRecorded=true;
+  document.getElementById('tbRpe').value=''; document.getElementById('tbMemo').value='';
+}
+function recordTabataManual(){
+  if(timerMode!=='tabata'){alert('タバタモードで使えます'); return;}
+  pauseTabata();
+  if(tbCompletedWork<=0){alert('まだ完了した運動本数がありません'); return;}
+  recordTabataSession(tbCompletedWork);
+  alert('履歴に記録しました（'+tbCompletedWork+'本）'); stopTabata();
+}
+function stopTabata(){tbRunning=false; if(tbTimer)clearInterval(tbTimer); tbTimer=null; tbSeq=[]; tbIdx=0; tbLeft=0; releaseWakeIfIdle();
+  document.getElementById('tbBtn').textContent='スタート';
+  document.getElementById('tbPhase').textContent='準備'; document.getElementById('tbPhase').className='phase';
+  document.getElementById('tbTime').textContent='00'; document.getElementById('tbRound').textContent='';}
+
+/* ===== 有酸素ログ ===== */
+/* v0.5: 日付欄に対応（空なら今日）。台帳と同じ yyyy-M-d（ゼロ埋めなし）に正規化する */
+function cardioDateStr(){
+  const el=document.getElementById('cDate'), v=val('cDate');
+  if(el && el.dataset.auto && el.dataset.auto===v) return todayStr(); // v0.6.2：日付を触っていなければ、開きっぱなしで日をまたいでも「今日」
+  const m=String(v||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  return m ? (m[1]+'-'+(+m[2])+'-'+(+m[3])) : todayStr();
+}
+function setCardioDate(offset){
+  const d=new Date(); d.setDate(d.getDate()+(offset||0));
+  const p=function(n){ return String(n).padStart(2,'0'); };
+  const el=document.getElementById('cDate');
+  if(el){ el.value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); el.dataset.auto=offset?'':el.value; }
+}
+function logCardio(){
+  const min=+val('cMin')||0;
+  if(min<=0){alert('時間(分)を入れてください'); return;}
+  const dstr=cardioDateStr(), ctype=val('cType');
+  const rec={date:dstr,category:'cardio',cType:ctype,minutes:min,km:+val('cKm')||0,rpe:+val('cRpe')||0,memo:val('cMemo').trim(),sid:'s'+Math.random().toString(36).slice(2,10),_dirty:true};
+  data.history.push(rec); save();
+  document.getElementById('cMin').value=''; document.getElementById('cKm').value=''; document.getElementById('cRpe').value=''; document.getElementById('cMemo').value='';
+  setCardioDate(0);
+  const dd=dstr.split('-');
+  alert('記録しました（'+dd[1]+'/'+dd[2]+' '+ctype+' '+min+'分）');
+}
+
+/* ================= グラフ ================= */
+function weekStart(d){ const x=new Date(d); const day=(x.getDay()+6)%7; x.setHours(0,0,0,0); x.setDate(x.getDate()-day); return x; }
+function fmtK(v){ return v>=1000?(Math.round(v/100)/10)+'k':String(Math.round(v)); }
+function renderCharts(){ renderVolumeChart(); populateTrendSelect(); renderTrend(); renderCategoryChart(); }
+function renderVolumeChart(){
+  const el=document.getElementById('chartVolume'); if(!el)return;
+  const now=weekStart(new Date()); const weeks=[];
+  for(let i=7;i>=0;i--){ const ws=new Date(now); ws.setDate(ws.getDate()-i*7); weeks.push({start:ws,vol:0}); }
+  data.history.forEach(h=>{ if((h.category||'strength')!=='strength'||!h.sets)return;
+    const t=weekStart(new Date(h.date)).getTime(); const w=weeks.find(x=>x.start.getTime()===t);
+    if(w)h.sets.forEach(s=>w.vol+=(+s.weight||0)*(+s.reps||0)); });
+  if(weeks.every(w=>w.vol===0)){ el.innerHTML='<div class="small muted" style="padding:8px 0">筋トレを記録すると、ここに週ごとの推移が出ます。</div>'; return; }
+  const W=320,H=150,pad=22,max=Math.max(1,...weeks.map(w=>w.vol)),bw=(W-pad*2)/weeks.length;
+  let s='';
+  weeks.forEach((w,i)=>{ const bh=(w.vol/max)*(H-44); const x=pad+i*bw+bw*0.15, bwidth=bw*0.7, y=H-22-bh;
+    s+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bwidth.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="var(--accent)"></rect>`;
+    if(w.vol>0)s+=`<text x="${(x+bwidth/2).toFixed(1)}" y="${(y-3).toFixed(1)}" font-size="8" fill="var(--sub)" text-anchor="middle">${fmtK(w.vol)}</text>`;
+    s+=`<text x="${(x+bwidth/2).toFixed(1)}" y="${H-6}" font-size="8" fill="var(--sub)" text-anchor="middle">${w.start.getMonth()+1}/${w.start.getDate()}</text>`; });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:8px">${s}</svg>`;
+}
+function populateTrendSelect(){
+  const sel=document.getElementById('trendExercise'); if(!sel)return;
+  // v0.7：同じ種目でも目的が2つ以上あれば、目的ごとに分けて選べる（重さの型が違うため）
+  const st=data.history.filter(h=>(h.category||'strength')==='strength'), names=[...new Set(st.map(h=>h.name))], opts=[];
+  names.forEach(n=>{ const gs=GOALS.filter(g=>st.some(h=>h.name===n&&recGoal(h)===g)); if(gs.length<2)opts.push([n,n]); else gs.forEach(g=>opts.push([n+'｜'+g,n+'（'+g+'）'])); });
+  const cur=sel.value;
+  sel.innerHTML = opts.length ? opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?'selected':''}>${esc(o[1])}</option>`).join('') : '<option>（筋トレ記録なし）</option>';
+}
+function renderTrend(){
+  const el=document.getElementById('chartTrend'); if(!el)return;
+  const sel=document.getElementById('trendExercise'); const tv=(sel?sel.value:'').split('｜'), name=tv[0], tg=tv[1]||'';
+  const pts=data.history.filter(h=>(h.category||'strength')==='strength'&&h.name===name&&(!tg||recGoal(h)===tg)&&h.sets&&h.sets.length)
+    .map(h=>({t:new Date(h.date).getTime(),w:Math.max(...h.sets.map(s=>+s.weight||0)),date:new Date(h.date)}))
+    .sort((a,b)=>a.t-b.t);
+  if(pts.length<1){ el.innerHTML='<div class="small muted" style="padding:8px 0">この種目の記録がまだありません。</div>'; return; }
+  const W=320,H=150,pad=28,n=pts.length;
+  const minW=Math.min(...pts.map(p=>p.w)),maxW=Math.max(...pts.map(p=>p.w)),rng=Math.max(1,maxW-minW);
+  const xOf=i=> n===1?W/2:pad+(i/(n-1))*(W-pad*2);
+  const yOf=w=> H-22-((w-minW)/rng)*(H-48);
+  let path='',dots='',lbls='';
+  pts.forEach((p,i)=>{ const x=xOf(i),y=yOf(p.w); path+=(i===0?'M':'L')+x.toFixed(1)+' '+y.toFixed(1)+' ';
+    dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="var(--accent2)"></circle>`; });
+  (n===1?[0]:[0,n-1]).forEach(i=>{ const p=pts[i];
+    lbls+=`<text x="${xOf(i).toFixed(1)}" y="${(yOf(p.w)-6).toFixed(1)}" font-size="9" fill="var(--txt)" text-anchor="middle">${p.w}kg</text>`;
+    lbls+=`<text x="${xOf(i).toFixed(1)}" y="${H-6}" font-size="8" fill="var(--sub)" text-anchor="middle">${p.date.getMonth()+1}/${p.date.getDate()}</text>`; });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;margin-top:8px"><path d="${path}" fill="none" stroke="var(--accent2)" stroke-width="2"></path>${dots}${lbls}</svg>`;
+}
+function renderCategoryChart(){
+  const el=document.getElementById('chartCategory'); if(!el)return;
+  if(data.history.length===0){ el.innerHTML='<div class="small muted" style="padding:8px 0">記録すると、ここに内訳が出ます。</div>'; return; }
+  const cats=[{k:'strength',label:'筋トレ',c:'var(--accent)'},{k:'stretch',label:'ストレッチ',c:'var(--purple)'},{k:'tabata',label:'タバタ',c:'var(--warn)'},{k:'cardio',label:'有酸素',c:'var(--accent2)'}];
+  const counts={}; data.history.forEach(h=>{const c=h.category||'strength'; counts[c]=(counts[c]||0)+1;});
+  const max=Math.max(1,...cats.map(c=>counts[c.k]||0));
+  let html='<div style="margin-top:8px">';
+  cats.forEach(c=>{ const v=counts[c.k]||0; const pct=(v/max)*100;
+    html+=`<div class="row" style="gap:8px;margin:5px 0"><span class="small" style="width:62px;color:var(--sub)">${c.label}</span><div style="flex:1;background:var(--panel2);border-radius:6px;overflow:hidden;height:14px"><div style="width:${pct}%;height:100%;background:${c.c}"></div></div><span class="small muted" style="width:26px;text-align:right">${v}</span></div>`; });
+  html+='</div>'; el.innerHTML=html;
+}
+
+/* ================= 履歴 ================= */
+function renderHist(){
+  renderCharts();
+  const list=document.getElementById('histList'); list.innerHTML='';
+  const byDate={};
+  data.history.forEach(h=>{(byDate[h.date]=byDate[h.date]||[]).push(h);});
+  const dates=Object.keys(byDate).sort((a,b)=>new Date(b)-new Date(a));
+  let totalVol=0; data.history.forEach(h=>{if((h.category||'strength')==='strength'&&h.sets)h.sets.forEach(s=>totalVol+=s.weight*s.reps);});
+  document.getElementById('histSummary').textContent=
+    data.history.length?('記録日数 '+dates.length+'日 ／ 筋トレ累計ボリューム '+Math.round(totalVol).toLocaleString()+' kg'):'まだ記録がありません';
+  if(dates.length===0){list.innerHTML='<div class="card muted">記録するとここに表示されます。</div>'; return;}
+  dates.forEach(d=>{
+    const items=byDate[d]; const dd=new Date(d);
+    let vol=0; items.forEach(h=>{if((h.category||'strength')==='strength'&&h.sets)h.sets.forEach(s=>vol+=s.weight*s.reps);});
+    const c=document.createElement('div'); c.className='card';
+    let html=`<div class="row between"><b>${dd.getMonth()+1}/${dd.getDate()} (${'日月火水木金土'[dd.getDay()]})</b>`+
+      (vol>0?`<span class="pill">ボリューム ${Math.round(vol).toLocaleString()} kg</span>`:'')+`</div>`;
+    items.forEach(h=>{
+      const cat=h.category||'strength';
+      if(cat==='strength'){
+        html+=`<div style="margin-top:10px"><div style="font-weight:600">🏋️ ${esc(h.name)} ${goalName(h.goal)?goalTag(goalName(h.goal),true)+' ':''}<span class="small muted">テンポ ${h.tempo||''}</span></div>`+
+          h.sets.map((s,i)=>`<div class="small muted">${i+1}set: ${s.weight}kg × ${s.reps} ／ RPE ${s.rpe} ${s.tempoOK?'✓':'⚠'}${s.memo?' ・'+esc(s.memo):''}</div>`).join('')+`</div>`;
+      }else if(cat==='stretch'){
+        html+=`<div style="margin-top:10px"><div style="font-weight:600">🧘 ${esc(h.name)} <span class="small muted">${esc(h.region||'')}</span></div>`+
+          h.sets.map((s,i)=>`<div class="small muted">${i+1}set: ${s.holdSec}秒${s.memo?' ・'+esc(s.memo):''}</div>`).join('')+`</div>`;
+      }else if(cat==='tabata'){
+        html+=`<div style="margin-top:10px"><div style="font-weight:600">🔥 ${esc(h.name)} <span class="small muted">タバタ</span></div>`+
+          `<div class="small muted">${h.work}秒運動 × ${h.done}/${h.rounds}本（休憩${h.rest}秒）${h.rpe?(' ／ RPE '+h.rpe):''}${h.memo?' ・'+esc(h.memo):''}</div></div>`;
+      }else if(cat==='cardio'){
+        html+=`<div style="margin-top:10px"><div style="font-weight:600">🏃 ${esc(h.cType)}</div>`+
+          `<div class="small muted">${h.minutes}分${h.km?(' ／ '+h.km+'km'):''}${h.rpe?(' ／ RPE '+h.rpe):''}${h.memo?' ・'+esc(h.memo):''}</div></div>`;
+      }
+    });
+    c.innerHTML=html; list.appendChild(c);
+  });
+}
+
+/* v0.7：目標・姿勢記録の画面は廃止（台帳の Goals・PostureLog シートはそのまま残る） */
+
+/* ================= 入出力 ================= */
+function exportData(){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='training_record_'+todayStr()+'.json'; a.click();
+}
+function importData(e){const f=e.target.files[0]; if(!f)return; const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result); if(d.menu){localStorage.setItem(KEY,JSON.stringify(d)); data=load(); data.meta={menusUpdatedAt:nowIso(),goalsUpdatedAt:nowIso(),settingsUpdatedAt:nowIso()}; data.history.forEach(h=>h._dirty=true); persist(); pushMenus(); pushGoals(); pushSettings(); pushRecordsNow(); renderHome(); alert('読み込みました（クラウド台帳にも反映します）');}else alert('形式が違います');}catch(x){alert('読み込めませんでした');}};
+  r.readAsText(f); e.target.value='';}
+function importMenu(e){const f=e.target.files[0]; if(!f)return; const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result); const menu=Array.isArray(d)?d:d.menu;
+    if(Array.isArray(menu)){menu.forEach(m=>{if(!m.id)m.id=uid(); if(!m.tempo)m.tempo=[3,1,1,0];}); data.menu=menu.map(menuItemFrom); save(); pushMenus(); renderHome(); alert('メニューを読み込みました');}else alert('形式が違います');}catch(x){alert('読み込めませんでした');}};
+  r.readAsText(f); e.target.value='';}
+function importPlan(e){const f=e.target.files[0]; if(!f)return; const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result); const parts=[];
+    if(Array.isArray(d)){
+      data.menu=d.map(menuItemFrom);
+      parts.push('筋トレ '+data.menu.length+'種目');
+    }else if(d&&typeof d==='object'){
+      if(Array.isArray(d.menu)){ data.menu=d.menu.map(menuItemFrom); parts.push('筋トレ '+data.menu.length+'種目'); }
+      if(Array.isArray(d.stretchMenu)){ data.stretchMenu=d.stretchMenu.map(m=>({id:m.id||uid(),name:m.name||'ストレッチ',region:m.region||'',purpose:m.purpose||'',hold:+m.hold||30,sets:+m.sets||2})); parts.push('ストレッチ '+data.stretchMenu.length+'件'); }
+      if(Array.isArray(d.tabataMenu)){ data.tabataMenu=d.tabataMenu.map(m=>({id:m.id||uid(),name:m.name||'タバタ',note:m.note||'',work:+m.work||20,rest:+m.rest||10,rounds:+m.rounds||8})); parts.push('タバタ '+data.tabataMenu.length+'種目'); }
+      if(d.goals&&typeof d.goals==='object'){ ANGLES.forEach(a=>{ if(d.goals[a.k]) data.goals[a.k]=Object.assign({short:'',mid:'',long:''}, d.goals[a.k]); }); parts.push('目標'); }
+    }
+    if(parts.length===0){ alert('読み込めるデータが見つかりませんでした'); return; }
+    save(); pushMenus(); pushGoals(); renderHome(); renderStretch(); renderTabataMenu();
+    alert('プランを読み込みました：'+parts.join(' / '));
+  }catch(x){ alert('読み込めませんでした'); }};
+  r.readAsText(f); e.target.value='';}
+function resetAll(){if(confirm('この端末の表示データを初期化します（クラウド台帳のデータは消えません）。よろしいですか？')){localStorage.removeItem(KEY); data=defaultData(); persist(); renderHome(); renderSettingsUI(); alert('この端末を初期化しました。台帳のデータは残っています（「今すぐ同期」で再取得できます）。');}}
+
+/* v0.5: 有酸素の日付欄を今日で初期化。v0.6.2：画面に戻ったとき、触っていなければ今日に直す */
+try{ setCardioDate(0); }catch(e){}
+document.addEventListener('visibilitychange',()=>{ const el=document.getElementById('cDate'); if(!document.hidden && el && el.dataset.auto && el.dataset.auto===el.value) setCardioDate(0); });
+</script>
+<script>
+/* ================= PWA：送受信の作り直し =================
+   いまの筋トレアプリ（GAS）と同じ台帳を、同時に使っても消し合わないための決まり
+   ・この端末で付けた記録には _own を付ける。ほかの画面で付けた記録には書き足さない（別の記録として残す）
+   ・この端末で付けた記録が台帳から欠けていたら、もう一度送る。台帳にだけあるセットは取り込む
+   ・種目・設定・今日のメニューは、送れるまで「送信待ち」に残し、台帳のほうが新しければ台帳に合わせる */
+const PARTS_SYNC={
+  menus:{fn:'apiSaveMenus',at:'menusUpdatedAt',get:()=>({menu:data.menu,stretchMenu:data.stretchMenu,tabataMenu:data.tabataMenu})},
+  goals:{fn:'apiSaveGoals',at:'goalsUpdatedAt',get:()=>data.goals},
+  settings:{fn:'apiSaveSettings',at:'settingsUpdatedAt',get:()=>data.settings},
+  todayPlan:{fn:'apiSaveTodayPlan',at:'todayPlanUpdatedAt',get:()=>data.todayPlan},
+  stretchLib:{fn:'apiExtSaveStretchLib',at:'stretchLibUpdatedAt',get:()=>data.stretchLib||{}},
+};
+const OWN_DAYS=30;
+let syncAgain=false, lastPullAt=0, flushing=null;
+const partChain={};
+function pend(){ return data.meta.pend||(data.meta.pend={}); }
+(function(){ data.history.forEach(h=>{ if(h._dirty)h._own=true; }); pend(); })();
+
+function persist(){
+  try{ localStorage.setItem(KEY,JSON.stringify(data)); storageBad=false; }
+  catch(e){ if(!storageBad){ storageBad=true; setTimeout(()=>alert('この端末に保存できませんでした。空き容量を確かめてください'),50); } }
+  try{ renderPendingBar(); }catch(e){}
+}
+let storageBad=false;
+function setSyncStatus(m){ const el=document.getElementById('syncStatus'); if(el)el.textContent=m; try{ renderPendingBar(); }catch(e){} }
+
+/* ----- セットの比べ方（台帳から読んだ形と、端末の形をそろえる） ----- */
+function setKey(x){ return x.holdSec!==undefined?JSON.stringify([+x.holdSec||0,x.memo||'']):JSON.stringify([+x.weight||0,+x.reps||0,+x.rpe||0,!!x.tempoOK,x.memo||'',x.side||'']); }
+function onlyIn(a,b){ const pool=(b||[]).map(setKey); return (a||[]).filter(x=>{ const i=pool.indexOf(setKey(x)); if(i<0)return true; pool.splice(i,1); return false; }); }
+function hasSets(h){ return h.category==='strength'||h.category==='stretch'||!h.category; }
+function daysAgo(d){ const m=String(d||'').match(/(\d+)\D+(\d+)\D+(\d+)/); return m?Math.round((new Date(todayStr().replace(/-/g,'/'))-new Date(+m[1],m[2]-1,+m[3]))/864e5):999; }
+
+/* ----- 記録 ----- */
+function recWaiting(h){ return !!h._dirty && !(hasSets(h)&&(!h.sets||!h.sets.length)&&!h._sent); }   // 一度も送っていない空の記録は送らない
+function pendingCounts(){ return { ci:(data.checkins||[]).filter(c=>c._dirty).length, rec:(data.history||[]).filter(recWaiting).length, etc:Object.keys(pend()).length }; }
+let recBusy=null;
+function pushRecordsNow(){ return recBusy=(recBusy||Promise.resolve()).then(pushRecordsOnce); }
+async function pushRecordsOnce(){
+  const list=(data.history||[]).filter(recWaiting); if(!list.length||!hasGAS) return !list.length;
+  const sent=list.map(h=>({h,body:cleanSession(h),sig:JSON.stringify(cleanSession(h))}));
+  try{
+    for(let i=0;i<sent.length;i+=20){ const part=sent.slice(i,i+20);
+      await gsRun('apiPushRecords',part.map(x=>x.body));
+      part.forEach(x=>{ x.h._own=true; x.h._sent=(x.body.sets||[]).map(s=>Object.assign({},s)); if(JSON.stringify(cleanSession(x.h))===x.sig) x.h._dirty=false; });   // 送っている間に足したセットは、次に送る
+      data.meta.lastSyncOkAt=nowIso(); data.meta.lastRecError=''; persist(); }
+    setSyncStatus('同期済み '+nowHM());
+  }catch(e){ data.meta.lastRecError=nowHM()+' '+errText(e); persist(); setSyncStatus('まだ送れていません（この端末に保存済み）'); }
+  if(data.history.some(recWaiting)&&!data.meta.lastRecError) scheduleSync();
+  renderPendingInfo(); return !data.history.some(recWaiting);
+}
+function errText(e){ return String((e&&e.message)||e).slice(0,200); }
+
+/* 同じ日・同じ種目でも、ほかの画面で付けた記録には書き足さない */
+function todayRec(name,goal,loose){
+  const t=todayStr(), a=data.history.filter(h=>h._own&&h.date===t&&(h.category||'strength')==='strength'&&h.name===name);
+  return a.find(h=>goalName(h.goal)===goal) || (loose?a.find(h=>!goalName(h.goal)):null) || null;
+}
+function persistCurrent(){
+  let rec=cur.sid?data.history.find(h=>h.sid===cur.sid):null;
+  if(!rec) rec=todayRec(cur.ex.name,cur.goal,!cur.strict);
+  if(!rec){ rec={date:todayStr(),category:'strength',name:cur.ex.name,part:cur.ex.part,tempo:cur.ex.tempo.join('-'),sets:[],sid:newSid()}; data.history.push(rec); }
+  rec._own=true; rec.goal=cur.goal; cur.sid=rec.sid; rec.sets=cur.logged.slice(); rec._dirty=true; save();
+}
+function newSid(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+function persistStretch(){
+  const t=todayStr();
+  let rec=stCur.sid?data.history.find(h=>h.sid===stCur.sid):data.history.find(h=>h._own&&h.date===t&&h.category==='stretch'&&h.name===stCur.s.name);
+  if(!rec){ rec={date:t,category:'stretch',name:stCur.s.name,region:stCur.s.region||'',purpose:stCur.s.purpose||'',sets:[],sid:newSid()}; data.history.push(rec); }
+  rec._own=true; stCur.sid=rec.sid; rec.sets=stCur.logged.slice(); rec._dirty=true; save();
+}
+const baseRefreshSetUI=refreshSetUI;
+refreshSetUI=function(){
+  baseRefreshSetUI();
+  const n=data.history.filter(h=>!h._own&&h.date===todayStr()&&(h.category||'strength')==='strength'&&h.name===cur.ex.name).reduce((a,h)=>a+h.sets.length,0);
+  if(n) document.getElementById('loggedList').insertAdjacentHTML('beforeend',`<div class="muted" style="padding-top:7px">このほかに、別の画面で ${n} セット記録ずみです</div>`);
+};
+/* 台帳の記録を端末に合わせる */
+function takeHistory(list){
+  const by={}, mine={}; list.forEach(s=>{ if(s.sid) by[s.sid]=s; });
+  data.history.forEach(h=>{
+    mine[h.sid]=true; const s=by[h.sid];
+    if(!h._own){ if(s&&!h._dirty) Object.assign(h,s); return; }             // ほかの画面の記録：台帳のとおりに
+    if(daysAgo(h.date)>OWN_DAYS) return;
+    if(!hasSets(h)){ if(!s) h._dirty=true; return; }
+    const known=(h.sets||[]).concat(h._sent||[]), extra=s?onlyIn(s.sets,known):[];
+    if(extra.length){                                                       // 台帳にだけあるセット：取り込んで、そろえて送り直す
+      h.sets=(h.sets||[]).concat(extra); h._dirty=true;
+      if(cur&&cur.sid===h.sid){ cur.logged=cur.logged.concat(extra); if(document.getElementById('work').classList.contains('active')) refreshSetUI(); }
+      if(stCur&&stCur.sid===h.sid) stCur.logged=stCur.logged.concat(extra);
+    }
+    if(!h._dirty&&(h.sets||[]).length&&(!s||onlyIn(h.sets,s.sets).length)) h._dirty=true;   // 台帳から欠けている：もう一度送る
+  });
+  list.forEach(s=>{ if(s.sid&&!mine[s.sid]){ s._dirty=false; data.history.push(s); } });
+}
+
+/* ----- 体調 ----- */
+let ciBusy=null;
+function pushCheckinsNow(){ return ciBusy=(ciBusy||Promise.resolve()).then(pushCheckinsOnce); }
+async function pushCheckinsOnce(){
+  const dirty=(data.checkins||[]).filter(c=>c._dirty);
+  if(!dirty.length){ renderPendingInfo(); return true; }
+  if(!hasGAS) return false;
+  const sent=dirty.map(c=>({c,b:cleanCheckin(c),sig:JSON.stringify(cleanCheckin(c))}));
+  try{
+    await gsRun('apiPushCheckins',sent.map(x=>x.b));
+    sent.forEach(x=>{ if(JSON.stringify(cleanCheckin(x.c))===x.sig) x.c._dirty=false; });
+    data.meta.lastCheckinError=''; data.meta.lastCheckinSentAt=data.meta.lastSyncOkAt=nowIso(); persist(); setSyncStatus('体調を送信しました '+nowHM());
+  }catch(e){ data.meta.lastCheckinError=nowHM()+' '+errText(e); persist(); setSyncStatus('体調はまだ送れていません（この端末に保存済み）'); }
+  renderPendingInfo(); try{ renderCheckinCard(); }catch(e){}
+  return !(data.checkins||[]).some(c=>c._dirty);
+}
+
+/* ----- 種目・設定・今日のメニューなど（送れるまで待ちに残す） ----- */
+function markPart(k){ const t=nowIso(); data.meta[PARTS_SYNC[k].at]=t; pend()[k]=t; persist(); }
+function flushPart(k){ return partChain[k]=(partChain[k]||Promise.resolve()).then(async()=>{
+  const stamp=pend()[k], p=PARTS_SYNC[k]; if(!stamp||!hasGAS) return;
+  try{ const r=await gsRun(p.fn,JSON.parse(JSON.stringify(p.get()===undefined?null:p.get())));
+    if(pend()[k]===stamp){ data.meta[p.at]=r.updatedAt; delete pend()[k]; } data.meta.lastSyncOkAt=nowIso(); persist(); setSyncStatus('同期済み '+nowHM()); }
+  catch(e){ setSyncStatus('まだ送れていません（この端末に保存済み）'); }
+}); }
+function pushMenus(){ markPart('menus'); flushPart('menus'); }
+function pushGoals(){ markPart('goals'); flushPart('goals'); }
+function pushStretchLib(){ markPart('stretchLib'); flushPart('stretchLib'); }
+function pushTodayPlan(){ if(!data.todayPlan)return; markPart('todayPlan'); flushPart('todayPlan'); }
+function pushSettings(){ markPart('settings'); if(setTimer)clearTimeout(setTimer); setTimer=setTimeout(()=>flushPart('settings'),800); }
+function newer(k,at){ return (at||'')>(data.meta[PARTS_SYNC[k].at]||''); }
+function took(k,at){ data.meta[PARTS_SYNC[k].at]=at; delete pend()[k]; }
+
+/* ----- まとめて合わせる ----- */
+async function syncNow(){
+  if(!hasGAS){ setSyncStatus('つなぎ先が未設定です（この端末に保存済み）'); renderSyncUI(); return; }
+  if(syncing){ syncAgain=true; return; }
+  syncing=true; setSyncStatus('同期中…');
+  try{
+    const srv=await gsRun('apiPull');
+    if(!srv||!srv.menus||!Array.isArray(srv.history)) throw new Error('台帳側の答えの形が違います');
+    lastPullAt=Date.now();
+    if(newer('menus',srv.menus.updatedAt)&&(srv.menus.menu||[]).length){
+      data.menu=srv.menus.menu; data.stretchMenu=srv.menus.stretchMenu; data.tabataMenu=srv.menus.tabataMenu; took('menus',srv.menus.updatedAt);
+      data.menu.forEach(m=>{ if(!m.group||PART_KEYS.indexOf(m.group)<0)m.group=inferGroup(m.part,m.name); }); }
+    if(srv.goals&&newer('goals',srv.goals.updatedAt)){ data.goals=srv.goals.data; took('goals',srv.goals.updatedAt); }
+    if(srv.settings&&newer('settings',srv.settings.updatedAt)){ data.settings=Object.assign(data.settings||{},srv.settings.data); took('settings',srv.settings.updatedAt); }
+    if(srv.settings&&srv.settings.data&&srv.settings.data.coachPromise&&!(data.settings&&data.settings.coachPromise)){ if(!data.settings)data.settings={}; data.settings.coachPromise=srv.settings.data.coachPromise; }
+    takeHistory(srv.history);
+    const phave={}; (data.postureLog||[]).forEach(p=>{ if(p.id)phave[p.id]=true; });
+    (srv.postureLog||[]).forEach(p=>{ if(p.id&&!phave[p.id]) data.postureLog.push(p); });
+    const chave={}; (data.checkins||[]).forEach(c=>{ chave[c.date]=c; });
+    (srv.checkins||[]).forEach(sc=>{ const ex=chave[sc.date]; if(!ex){ sc._dirty=false; data.checkins.push(sc); } else if(!ex._dirty) Object.assign(ex,sc,{_dirty:false}); });
+    if(srv.todayPlan&&newer('todayPlan',srv.todayPlan.updatedAt)){
+      const st=(data.todayPlan&&data.todayPlan.stretch)?data.todayPlan.stretch:null, sp=srv.todayPlan.data;
+      if(sp&&!sp.stretch&&st&&sp.date===(data.todayPlan&&data.todayPlan.date)) sp.stretch=st;
+      data.todayPlan=sp; took('todayPlan',srv.todayPlan.updatedAt); }
+    const ext=await gsRun('apiExtPull');
+    if(ext&&ext.stretchLib&&newer('stretchLib',ext.stretchLib.updatedAt)){ data.stretchLib=ext.stretchLib.data||{}; took('stretchLib',ext.stretchLib.updatedAt); }
+    persist(); rerenderAll();
+    const okR=await pushRecordsNow(), okC=await pushCheckinsNow();
+    for(const k of Object.keys(pend())) await flushPart(k);
+    if(okR&&okC&&!Object.keys(pend()).length){ data.meta.lastSyncOkAt=nowIso(); data.meta.lastSyncError=''; persist(); setSyncStatus('同期済み '+nowHM()); }
+  }catch(e){ data.meta.lastSyncError=nowHM()+' '+errText(e); persist(); setSyncStatus('同期できませんでした：'+errText(e)); }
+  syncing=false; renderSyncUI();
+  if(syncAgain){ syncAgain=false; setTimeout(syncNow,300); }
+}
+function rerenderAll(){ renderHome(); if(document.getElementById('more').classList.contains('active')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))renderSettingsUI(); renderStretch(); renderTabataMenu(); renderSyncUI(); }
+function renderSyncUI(){ const b=document.getElementById('syncBadge'); if(b) b.textContent=!hasGAS?'未設定':(navigator.onLine===false?'オフライン':(data.meta.lastSyncError?'届いていません':'接続中')); renderPendingInfo(); }
+function renderPendingInfo(){
+  const el=document.getElementById('pendingInfo'); if(!el) return;
+  const p=pendingCounts(), dates=(data.checkins||[]).filter(c=>c._dirty).map(c=>c.date).join('、'), bad=t=>t?'<br><span style="color:var(--danger)">'+t+'</span>':'';
+  el.innerHTML='送れていないもの：体調 <b>'+p.ci+'</b> 件'+(dates?'（'+esc(dates)+'）':'')+'・記録 <b>'+p.rec+'</b> 件'+(p.etc?'・種目や設定 <b>'+p.etc+'</b> 件':'')
+    +bad(p.ci&&data.meta.lastCheckinError?'体調の最後の失敗：'+esc(data.meta.lastCheckinError):'')
+    +bad(p.rec&&data.meta.lastRecError?'記録の最後の失敗：'+esc(data.meta.lastRecError):'')
+    +bad(data.meta.lastSyncError?'最後の同期の失敗：'+esc(data.meta.lastSyncError):'');
+  const ver=document.getElementById('appVer'); if(ver) ver.textContent='アプリの版：'+APP_VER+'（中身は '+APP_BASE+'）・つなぎ先：'+(hubGet(HUBK.ver)||'まだ');
+}
+/* いちばん上の帯：0件＝緑／待ちあり＝黄／1日以上送れていない＝赤 */
+function renderPendingBar(){
+  const bar=document.getElementById('pendBar'); if(!bar) return;
+  const p=pendingCounts(), n=p.ci+p.rec+p.etc, last=data.meta.lastSyncOkAt||'', d=last?new Date(last):null;
+  if(n&&!data.meta.waitSince) data.meta.waitSince=nowIso(); if(!n) delete data.meta.waitSince;
+  const stale=n&&Date.now()-new Date(data.meta.waitSince).getTime()>864e5;
+  bar.className='pendbar '+(!n?'ok':stale?'bad':'wait');
+  bar.textContent=!hasGAS?'つなぎ先が未設定です。押して設定してください'
+    :!n?'送信待ち 0件・最後に合わせた '+(d?(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2):'まだ')
+    :stale?'送信待ち '+n+'件・1日以上送れていません。押して確かめてください'
+    :'送信待ち '+n+'件。電波が戻ったら送ります';
+  setBarH();
+}
+function setBarH(){ const b=document.getElementById('pendBar'); if(b) document.documentElement.style.setProperty('--pb',b.offsetHeight+'px'); }
+function pwaBarH(){ const b=document.getElementById('pendBar'); return b?b.offsetHeight:0; }
+window.addEventListener('resize',setBarH);
+
+function resetAll(){
+  const p=pendingCounts(), n=p.ci+p.rec+p.etc;
+  if(!confirm((n?'まだ台帳に届いていないものが '+n+' 件あり、消すと戻せません。\n\n':'')+'この端末の表示データを初期化します（台帳のデータは消えません）。よろしいですか？')) return;
+  localStorage.removeItem(KEY); data=defaultData(); pend(); cur=null; stCur=null; runner=null; persist(); renderHome(); renderSettingsUI(); renderSyncUI(); alert('この端末を初期化しました。台帳から読み直します。'); syncNow();
+}
+
+/* ----- 送り直すきっかけ ----- */
+function waiting(){ const p=pendingCounts(); return p.ci+p.rec+p.etc>0; }
+window.addEventListener('online',()=>syncNow());
+window.addEventListener('offline',()=>renderSyncUI());
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) persist(); else if(waiting()||Date.now()-lastPullAt>300000) syncNow(); });
+setInterval(()=>{ if(!document.hidden&&waiting()&&!syncing&&navigator.onLine!==false) syncNow(); },60000);
+
+/* ----- 起動と、新しい版への切り替え ----- */
+document.addEventListener('DOMContentLoaded',()=>{ if(!hubReady()) hubOpenSetup(); });
+let swTake=false;
+function swApply(reg){ if(!reg.waiting) return; swTake=true; persist(); reg.waiting.postMessage('take'); }
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(swTake){ swTake=false; location.reload(); } });
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+    const bar=document.getElementById('updBar'), show=()=>{ if(reg.waiting&&navigator.serviceWorker.controller){ bar.style.display='block'; bar.onclick=()=>swApply(reg); } };
+    if(!navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>{ if(r.active&&!navigator.serviceWorker.controller) r.active.postMessage('claim'); });
+    if(reg.waiting&&navigator.serviceWorker.controller) swApply(reg);            // 前に開いたとき届いていた新しい版は、開いた直後に替える
+    reg.addEventListener('updatefound',()=>{ const w=reg.installing; if(w) w.addEventListener('statechange',()=>{ if(w.state==='installed') show(); }); });
+    document.addEventListener('visibilitychange',()=>{ if(!document.hidden) reg.update().catch(()=>{}); });
+  }).catch(()=>{}));
+}
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+</script>
+<script>
+/* ================= AI自動モード：今朝の体調カード＋今日のメニュー ================= */
+function renderAutoArea(){ renderCheckinCard(); renderTodayMenu(); }
+function todaysCheckin(){ const t=todayStr(); return (data.checkins||[]).find(c=>c.date===t); }
+function todayPlanIsToday(){ return !!(data.todayPlan && data.todayPlan.date===todayStr() && (data.todayPlan.items||[]).length); }
+/* v0.7：今日の場所（ジム／自宅／休み）。空欄の古い体調は「不明」 */
+const PLACES=['ジム','自宅','休み'];
+const PLACE_ICON={'ジム':'🏋️','自宅':'🏠','休み':'🛌'};
+const PLACE_HINT={'ジム':'ジムの器具を使ったメニューを作ります。','自宅':'器具を使わない種目とストレッチだけで作ります。タバタのボタンも出ます。','休み':'筋トレは入れず、ストレッチだけにします。'};
+function todaysPlace(){ const c=todaysCheckin(); return (c&&PLACES.indexOf(c.place)>=0)?c.place:''; }
+function lastPlace(){
+  const a=(data.checkins||[]).filter(c=>c.date!==todayStr()&&PLACES.indexOf(c.place)>=0).sort((x,y)=>new Date(y.date)-new Date(x.date));
+  return a.length?a[0].place:'ジム';
+}
+function setPlace(p){ ciDraft.place=p; renderPlaceSeg(); }
+function renderPlaceSeg(){
+  document.getElementById('placeSeg').innerHTML=PLACES.map(p=>`<button type="button" class="${ciDraft.place===p?'on':''}" onclick="setPlace('${p}')">${PLACE_ICON[p]} ${p}</button>`).join('');
+  document.getElementById('placeHint').textContent=PLACE_HINT[ciDraft.place]||'';
+}
+function isHomeItem(it){ const m=menuByName(it.name); return !!(m&&m.home); }
+function renderCheckinCard(){
+  const el=document.getElementById('checkinCard'); if(!el)return;
+  const ci=todaysCheckin();
+  if(!ci){
+    el.innerHTML=`<div class="row between"><b>今朝のコンディション</b><span class="pill">未入力</span></div>
+      <p class="hint">部位ごとの筋肉の疲労を入力すると、回復した部位を中心に「今日の1日分」を自動で組みます。</p>
+      <button class="btn" onclick="go('checkin')">今朝の体調を入力する</button>`;
+    return;
+  }
+  const lastP=lastTrainedByPart();
+  const chips=PARTS.map(p=>{ const v=(ci.parts&&ci.parts[p.k]!=null)?ci.parts[p.k]:0;
+    const col=['var(--accent2)','#a3e635','var(--warn)','var(--danger)'][v]||'var(--sub)';
+    const ds=lastP[p.k], dtx=(ds==null||ds>=999)?'—':(ds===0?'今日':ds+'日前'); // v0.6 A-1
+    return `<span class="readybadge" style="background:${col}22;color:${col};border:1px solid ${col}66">${p.label} ${FAT_LABELS[v]}<span style="opacity:.85;${ds>=7&&ds<999?'color:var(--warn);font-weight:700':''}">｜${dtx}</span></span>`; }).join(' ');
+  el.innerHTML=`<div class="row between"><b>今朝のコンディション</b><span>${todaysPlace()?`<span class="pill" id="placePill">${PLACE_ICON[ci.place]} ${ci.place}</span> `:''}<span class="pill">${ci._dirty?'入力済み・未送信':'入力済み'}</span></span></div>
+    ${ci._dirty?`<div class="small" style="color:var(--warn);margin-top:6px">⚠ まだ台帳に届いていません。電波のある所でアプリを開くと送ります（設定 → クラウド同期で理由を見られます）</div>`:''}
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${chips}</div>
+    ${ci.pain?`<div class="small" style="color:var(--danger);margin-top:8px">痛み・違和感: ${esc(ci.pain)}</div>`:''}
+    <button class="btn ghost sm" style="width:100%;margin-top:10px" onclick="go('checkin')">体調を修正する</button>`;
+}
+function renderTodayMenu(){
+  const wrap=document.getElementById('todayMenuWrap'); if(!wrap)return;
+  const place=todaysPlace(), tp0=data.todayPlan;
+  const tabata=`<button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="go('tabata')">🔥 タバタへ</button>`;
+  if(tp0&&tp0.date===todayStr()&&!(tp0.items||[]).length&&(place==='休み'||place==='自宅')&&(tp0.byAI||place===tp0.place)){
+    const n=tp0.stretch?(tp0.stretch.items||[]).length:0;      // 休みの日・自宅で出せる種目が無い日：ストレッチだけ
+    wrap.innerHTML=`<div class="card"><div class="row between"><b>今日のメニュー</b><span class="pill">${PLACE_ICON[place]} ${place}</span></div>
+      <p class="hint">${esc(tp0.note||'')}</p>
+      <button class="btn purple" onclick="go('stretch')">🧘 今日のストレッチ${n?'（'+n+'種目）':''}へ</button>${place==='自宅'?tabata:''}</div>`;
+    return;
+  }
+  if(!todayPlanIsToday()){
+    const ci=todaysCheckin();
+    wrap.innerHTML=`<div class="card">
+      <b>今日のメニュー</b>
+      <p class="hint">${ci?'「今日の分を作る」で、疲労の少ない部位から1日分を組み立てます。毎朝のAIコーチが重量・種目をさらに微調整します。':'今朝の体調を入力すると、ここに今日の1日分（部位ローテーション）が表示されます。'}</p>
+      ${ci?`<button class="btn" onclick="buildTodayFromCheckin(true)">今日の分を作る</button>`:''}
+    </div>`;
+    return;
+  }
+  const tp=data.todayPlan, items=tp.items.map(normEx);
+  // 場所が「自宅」「休み」なのに、コーチのメニューがジムの器具を使うとき：勝手に消さず、作り直すボタンを出す
+  const mismatch=(place==='自宅'&&tp.items.some(it=>!isHomeItem(it)))||place==='休み';
+  let html=mismatch?`<div class="card" id="placeMismatch" style="border-color:var(--warn)"><b>今日は「${place}」です</b>
+    <p class="hint">下のメニューはジムの器具を使う内容です。</p>
+    <button class="btn sm" style="width:100%" onclick="buildTodayFromCheckin(true)">${place==='休み'?'ストレッチだけにする':'自宅用に組み直す'}</button></div>`:'';
+  html+=`<div class="card">
+    <div class="row between"><b>今日のメニュー</b><span class="pill">${tp.byAI?'AIコーチ':(tp.place==='自宅'?'🏠 自宅用':'仮（コーチ調整待ち）')}</span></div>
+    ${tp.title?`<div style="font-weight:700;margin-top:4px">${esc(tp.title)}</div>`:''}
+    ${tp.note?`<p class="hint">${esc(tp.note)}</p>`:''}
+    <div style="margin-top:8px">`;
+  items.forEach((ex,i)=>{
+    const done=doneSetsToday(ex.name)>0;
+    html+=`<div class="stepitem${done?' done':''}">
+      <div class="stepnum">${done?'✓':(i+1)}</div>
+      <div class="stepbody"><div class="nm">${esc(ex.name)} <span class="pill">${partLabel(exGroup(ex))}</span></div>
+        <div class="small muted">${goalTag(ex.goal,true)} ${ex.w}kg × ${ex.reps} × ${ex.sets}セット ・ テンポ ${ex.tempo.join('-')}</div></div>
+      <button class="btn ghost sm" style="width:auto" onclick="startRunner(${i})">▶</button>
+    </div>`;
+  });
+  const hasSt=!!(tp.stretch&&(tp.stretch.items||[]).length);
+  html+=`</div>
+    <button class="btn green" style="margin-top:6px" onclick="startRunner(0)">▶ 通しで開始（順番は途中で選べます）</button>
+    <p class="hint">マシンが埋まっていたら、実行中の「別の種目に切り替える」から順番を入れ替えられます。</p>
+    <button class="btn ghost sm" style="width:100%;margin-top:4px" onclick="buildTodayFromCheckin(true)">今日の分を組み直す</button>
+    ${hasSt?`<button class="btn purple sm" style="width:100%;margin-top:8px" onclick="go('stretch')">🧘 今日のストレッチ（${tp.stretch.items.length}種目）へ</button>`:''}
+    ${place==='自宅'?tabata:''}
+  </div>`;
+  wrap.innerHTML=html;
+}
+
+/* ================= 今朝のコンディション（チェックイン） ================= */
+let ciDraft=null;
+function renderCheckinForm(){
+  const d=new Date();
+  document.getElementById('checkinDate').textContent=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 ('+'日月火水木金土'[d.getDay()]+') の体調';
+  const ex=todaysCheckin();
+  ciDraft = ex ? {parts:Object.assign({},ex.parts||{}), cond:Object.assign({},ex.cond||{}), pain:ex.pain||'', weight:(ex.weight||ex.weight===0)?ex.weight:'', memo:ex.memo||'', place:PLACES.indexOf(ex.place)>=0?ex.place:lastPlace()}
+               : {parts:{}, cond:{}, pain:'', weight:'', memo:'', place:lastPlace()};
+  renderPlaceSeg();
+  PART_KEYS.forEach(k=>{ if(ciDraft.parts[k]==null)ciDraft.parts[k]=0; });
+  const fg=document.getElementById('fatGrid'); fg.innerHTML='';
+  PARTS.forEach(p=>{
+    const lab=document.createElement('div'); lab.className='plabel'; lab.textContent=p.label; fg.appendChild(lab);
+    const seg=document.createElement('div'); seg.className='fatseg'; seg.id='fat_'+p.k;
+    FAT_LABELS.forEach((lb,v)=>{ const b=document.createElement('button'); b.type='button'; b.className='f'+v+(ciDraft.parts[p.k]===v?' on':''); b.textContent=lb; b.onclick=()=>setFat(p.k,v); seg.appendChild(b); });
+    fg.appendChild(seg);
+  });
+  const cg=document.getElementById('condGrid'); cg.innerHTML='';
+  COND_ITEMS.forEach(item=>{
+    if(ciDraft.cond[item.k]==null)ciDraft.cond[item.k]=2;
+    const lab=document.createElement('div'); lab.className='plabel'; lab.textContent=item.label; cg.appendChild(lab);
+    const seg=document.createElement('div'); seg.className='fatseg'; seg.id='cond_'+item.k;
+    item.opt.forEach((lb,v)=>{ const b=document.createElement('button'); b.type='button'; b.className='f'+(3-v)+(ciDraft.cond[item.k]===v?' on':''); b.textContent=lb; b.onclick=()=>setCond(item.k,v); seg.appendChild(b); });
+    cg.appendChild(seg);
+  });
+  document.getElementById('ciPain').value=ciDraft.pain;
+  document.getElementById('ciWeight').value=ciDraft.weight;
+  document.getElementById('ciMemo').value=ciDraft.memo;
+}
+function setFat(k,v){ ciDraft.parts[k]=v; document.querySelectorAll('#fat_'+k+' button').forEach((b,i)=>b.classList.toggle('on',i===v)); }
+function setCond(k,v){ ciDraft.cond[k]=v; document.querySelectorAll('#cond_'+k+' button').forEach((b,i)=>b.classList.toggle('on',i===v)); }
+function saveCheckin(){
+  const t=todayStr();
+  ciDraft.pain=val('ciPain').trim(); ciDraft.weight=val('ciWeight')!==''?(+val('ciWeight')):''; ciDraft.memo=val('ciMemo').trim();
+  // v0.6 B-2：体重のありえない値に警告（直近の体重から ±5kg）
+  if(ciDraft.weight!==''){
+    const prev=(data.checkins||[]).filter(x=>x.date!==t && x.weight!=='' && x.weight!=null && +x.weight>20)
+      .sort((x,y)=>new Date(y.date)-new Date(x.date))[0];
+    if(prev && Math.abs(ciDraft.weight-(+prev.weight))>5){
+      if(!confirm('体重が '+ciDraft.weight+'kg になっています（前回 '+prev.weight+'kg）。\n打ち間違いではありませんか？\n\nOK＝このまま保存／キャンセル＝直す')) return;
+    }
+  }
+  let c=(data.checkins||[]).find(x=>x.date===t);
+  if(!c){ c={date:t}; data.checkins.push(c); }
+  c.parts=Object.assign({},ciDraft.parts); c.cond=Object.assign({},ciDraft.cond);
+  c.pain=ciDraft.pain; c.weight=ciDraft.weight; c.memo=ciDraft.memo; c.place=ciDraft.place; c._dirty=true;
+  data.meta.checkinsUpdatedAt=nowIso();
+  save(); pushCheckinsNow(); // v0.6.1: 待たずにすぐ送る（旧：1.2秒後。アラート中は送られず、閉じると取りこぼした）
+  // 案X：AIコーチが今日の分を既に用意していれば上書きしない（暫定生成は無い時だけ）
+  // v0.7：自宅・休みに組み直したあと「ジム」に戻したら、コーチの版を戻す
+  const keep=data.aiPlanKeep;
+  if(c.place==='ジム' && keep && keep.date===t && data.todayPlan && data.todayPlan.date===t && !data.todayPlan.byAI && data.todayPlan.place && data.todayPlan.place!=='ジム'){
+    if(!keep.stretch && data.todayPlan.stretch) keep.stretch=data.todayPlan.stretch;
+    data.todayPlan=keep; data.aiPlanKeep=null; save(); pushTodayPlan();
+  }
+  const hasAItoday = data.todayPlan && data.todayPlan.date===t && data.todayPlan.byAI;
+  if(!hasAItoday) buildTodayFromCheckin(false);
+  // 今日のストレッチも同時に用意（AIコーチ版があるときは触らない）
+  try{ const sp=data.todayPlan&&data.todayPlan.stretch; if(!(sp&&sp.byAI)) buildStretchPlan(false); }catch(e){}
+  trainMode='auto'; go('home');
+  const place=c.place, gymPlan=hasAItoday&&((place==='休み'&&(data.todayPlan.items||[]).length>0)||(place==='自宅'&&(data.todayPlan.items||[]).some(it=>!isHomeItem(it))));
+  setTimeout(()=>alert(gymPlan
+    ? '体調を保存しました。今日は「'+place+'」ですが、コーチのメニューはジム用です。画面のボタンで'+(place==='休み'?'ストレッチだけに':'自宅用に')+'変えられます。'
+    : place==='休み' ? '体調を保存しました。今日は休みなので、ストレッチだけにしました。'
+    : place==='自宅' && !hasAItoday ? '体調を保存し、自宅用のメニューを作りました。'
+    : hasAItoday
+    ? '体調を保存しました。今日のメニューはAIコーチの調整版です（体調ベースに変えたいときは「組み直す」）。'
+    : '体調を保存し、暫定メニューを作りました。朝のAIコーチが今日の最適プランに仕上げます。夜はそのまま「通しで開始」でOKです。'),60);
+}
+
+/* ================= 今日の1日分を自動生成（疲労ローテーション） ================= */
+function daysSince(dateStr){ if(!dateStr)return 999; const a=new Date(todayStr()), b=new Date(dateStr); return Math.round((a-b)/86400000); }
+function lastTrainedByPart(){
+  const last={}; PART_KEYS.forEach(k=>last[k]=999);
+  data.history.forEach(h=>{ if((h.category||'strength')!=='strength'||!h.sets||!h.sets.length)return;
+    const m=data.menu.find(x=>x.name===h.name); const g=m?exGroup(m):inferGroup(h.part,h.name);
+    const ds=daysSince(h.date); if(last[g]==null||ds<last[g])last[g]=ds; });
+  return last;
+}
+function rankParts(ci){
+  const last=lastTrainedByPart();
+  return PARTS.map(p=>{
+    const fat=(ci&&ci.parts&&ci.parts[p.k]!=null)?ci.parts[p.k]:0;
+    const rec=Math.min(last[p.k]==null?999:last[p.k],7);
+    const cnt=data.menu.filter(ex=>exGroup(ex)===p.k).length;
+    // 疲労が低く(×2)・空いている(×1)ほど高スコア。同点は種目数が多い部位を軽く優先(サッカーの脚など)
+    return {k:p.k, fat, rec, hasEx:cnt>0, score:(3-fat)*2+rec+Math.min(cnt,3)*0.3};
+  }).filter(x=>x.hasEx).sort((a,b)=>b.score-a.score);
+}
+function planItem(ex){ return {id:ex.id, goal:mainGoal(ex), name:ex.name, part:ex.part||'', group:exGroup(ex), w:ex.w, reps:ex.reps, sets:ex.sets,
+  tempo:Array.isArray(ex.tempo)?ex.tempo.slice():parseTempoStr(ex.tempo), rest:ex.rest, startPhase:ex.startPhase||'ecc', unilateral:!!ex.unilateral}; }
+/* v0.7：自宅＝「家でもできる」種目だけ（重さは0）／休み＝筋トレなし。どちらもストレッチは残す */
+function buildPlaceToday(place,announce){
+  const t=todayStr(), ci=todaysCheckin(), tp=data.todayPlan, today=tp&&tp.date===t;
+  if(today&&tp.byAI&&(tp.items||[]).length) data.aiPlanKeep=tp;     // ジムに戻したときのために、コーチの版を取っておく
+  const items=place==='自宅'?data.menu.filter(ex=>ex.home&&!((ci&&ci.parts&&ci.parts[exGroup(ex)])>=3)).slice(0,6).map(ex=>Object.assign(planItem(ex),{w:0})):[];
+  const plan={date:t, place, byAI:false, items, title:place==='休み'?'休みの日':'自宅の日',
+    note:place==='休み'?'今日は休みです。ストレッチだけにしました。':(items.length?'器具を使わない種目だけにしました（重さは0kg）。':'張りの強い部位を外すと、自宅でできる種目がありません。ストレッチかタバタにしましょう。')};
+  if(today&&tp.stretch) plan.stretch=tp.stretch;
+  data.todayPlan=plan; data.meta.todayPlanUpdatedAt=nowIso();
+  save(); pushTodayPlan(); renderAutoArea();
+  if(!plan.stretch) try{ buildStretchPlan(false); }catch(e){}
+  if(announce) renderHome();
+}
+function buildTodayFromCheckin(announce){
+  const pl=todaysPlace(); if(pl==='自宅'||pl==='休み'){ buildPlaceToday(pl,announce); return; }
+  const ci=todaysCheckin();
+  const ranked=rankParts(ci);
+  const fresh=ranked.filter(x=>x.fat<3);          // 強い疲労(3)の部位は今日は外す
+  const use=fresh.length?fresh:ranked;            // 全部が強い疲労なら、やむを得ず軽めに全体から
+  const allSore=!fresh.length || (use[0] && use[0].fat>=2);
+  const items=[]; const usedParts=[];
+  const MAXI=allSore?3:6;   // 全身に張りが強い日は短く軽めに
+  // 回復した部位から順に、疲労の少ない部位だけで組む（疲労部位で埋めない）
+  for(const p of use){
+    if(items.length>=MAXI || usedParts.length>=3) break;
+    let added=0;
+    data.menu.filter(ex=>exGroup(ex)===p.k).slice(0,3).forEach(ex=>{
+      if(items.length<MAXI && !items.some(it=>it.name===ex.name)){ items.push(planItem(ex)); added++; }
+    });
+    if(added) usedParts.push(p.k);
+    if(!allSore && items.length>=4 && usedParts.length>=2) break; // 2部位・4種目そろえば十分
+  }
+  const title=(usedParts.map(partLabel).join('・')||'軽め')+'の日';
+  let note='今朝の疲労から、回復した部位を中心に組んだ暫定プランです。朝のAIコーチが今日の最適プランに仕上げます。';
+  if(allSore) note='全体に張りが強めなので、軽めの構成です。痛みがあれば無理せず休みましょう。';
+  const keepStretch=(data.todayPlan&&data.todayPlan.date===todayStr()&&data.todayPlan.stretch)?data.todayPlan.stretch:null;
+  data.todayPlan={date:todayStr(), title, note, items, byAI:false};
+  if(keepStretch) data.todayPlan.stretch=keepStretch;
+  data.meta.todayPlanUpdatedAt=nowIso();
+  save(); pushTodayPlan(); renderAutoArea();
+  if(announce) renderHome();
+}
+
+/* ================= AI自動：通し実行ランナー ================= */
+let runner=null; // {items:[ex...], idx}
+function parseTempoStr(s){ const p=String(s||'3-0-1-0').split('-').map(x=>+x||0); while(p.length<4)p.push(0); return p.slice(0,4); }
+function normEx(it){ return {id:it.id||('t_'+uid()), name:it.name||'種目', part:it.part||'', first:!!it.first,
+  goal:goalName(it.goal)||tagGoal(it.part)||mainGoal(menuByName(it.name)||it), group:it.group||inferGroup(it.part,it.name),
+  w:+it.w||0, reps:+it.reps||10, sets:+it.sets||3, tempo:Array.isArray(it.tempo)?it.tempo:parseTempoStr(it.tempo), rest:+it.rest||90,
+  startPhase:it.startPhase||'ecc', unilateral:!!it.unilateral}; }
+function startRunner(fromIdx){
+  if(!todayPlanIsToday()){ alert('今日のメニューがありません。今朝のコンディションを入力してください。'); return; }
+  const items=data.todayPlan.items.map(normEx), planGoal=items.map(x=>x.goal);
+  // 途中で目的を切り替えて記録していた種目は、開き直しても切り替えたあとの目的で続ける
+  runner={items:items.map(x=>{
+    if(doneSetsToday(x.name,x.goal)>0) return x;
+    const m=menuByName(x.name), g=m&&GOALS.find(k=>k!==x.goal&&todayRec(x.name,k));
+    return g?Object.assign(normEx(goalSpec(m,g)),{id:x.id}):x;
+  }), idx:fromIdx||0, planGoal};
+  beginExercise(runner.items[runner.idx]);
+}
+/* 種目の進み具合：0=未実施 / 1=途中 / 2=完了（目標セット到達） */
+function exProgress(ex){
+  const done=doneSetsToday(ex.name,ex.goal), target=ex.sets*(ex.unilateral?2:1);
+  return done<=0?0:(done>=target?2:1);
+}
+function nextUndoneIdx(){
+  if(!runner)return -1;
+  for(let i=0;i<runner.items.length;i++){ if(exProgress(runner.items[i])<2 && i!==runner.idx) return i; }
+  return -1;
+}
+/* 1種目終えたら「次はどれ？」を自分で選ぶ（混雑でマシンが使えないとき用） */
+function runnerAdvance(){
+  if(!runner){ renderHome(); go('home'); return; }
+  if(runner.items.every(x=>exProgress(x)===2)){ finishRunner(); return; }
+  openRunPicker();
+}
+function openRunPicker(){
+  if(!runner){ renderHome(); go('home'); return; }
+  const rows=runner.items.map((ex,i)=>{
+    const st=exProgress(ex), cur=(i===runner.idx);
+    const badge=st===2?'完了':(st===1?'途中':'選ぶ');
+    return `<div class="stepitem${st===2?' done':''}" style="cursor:pointer" onclick="closeModal();pickExercise(${i})">
+      <div class="stepnum">${st===2?'✓':(i+1)}</div>
+      <div class="stepbody"><div class="nm">${esc(ex.name)}${cur?' <span class="pill">いまここ</span>':''}</div>
+        <div class="small muted">${goalTag(ex.goal,true)} ${ex.w}kg × ${ex.reps} × ${ex.sets}セット ・ ${partLabel(exGroup(ex))}</div></div>
+      <span class="pill">${badge}</span></div>`;
+  }).join('');
+  showModal(`<h3>次はどの種目にしますか？</h3>
+    <p class="hint">マシンが空いている種目から進めてOKです。飛ばした種目は後から選び直せます。</p>
+    ${rows}
+    <button class="btn ghost sm" style="width:100%;margin-top:10px" onclick="closeModal();finishRunner()">今日のトレーニングを終える</button>
+    <button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="closeModal()">戻る</button>`);
+}
+function pickExercise(i){ if(!runner)return; runner.idx=i; beginExercise(runner.items[i]); }
+function finishRunner(){
+  runner=null; renderRunBar();
+  const t=todayStr();
+  const todays=data.history.filter(h=>h.date===t&&(h.category||'strength')==='strength');
+  let vol=0, sets=0; todays.forEach(h=>h.sets.forEach(s=>{vol+=(+s.weight||0)*(+s.reps||0); sets++;}));
+  renderHome(); go('home');
+  showModal(`<h3>今日のトレーニング完了 🎉</h3>
+    <p class="hint">お疲れさまでした。記録は自動で保存・同期されます。</p>
+    <div class="card" style="margin-top:4px">
+      <div class="row between"><span class="muted small">種目数</span><b>${todays.length}</b></div>
+      <div class="row between"><span class="muted small">合計セット</span><b>${sets}</b></div>
+      <div class="row between"><span class="muted small">総挙上量</span><b>${Math.round(vol).toLocaleString()} kg</b></div>
+    </div>
+    <button class="btn" style="margin-top:12px" onclick="closeModal();go('hist')">履歴を見る</button>
+    <button class="btn ghost" style="margin-top:8px" onclick="closeModal()">閉じる</button>`);
+}
+function renderRunBar(){
+  const bar=document.getElementById('runBar'), fb=document.getElementById('finishBtn');
+  if(!bar)return;
+  const ln=document.getElementById('landNext'); if(ln)ln.textContent=runner?'種目を選ぶ ▶':'終了';
+  if(!runner){ bar.style.display='none'; if(fb)fb.textContent='この種目を終了'; return; }
+  const n=runner.items.length;
+  const doneCnt=runner.items.filter(x=>exProgress(x)===2).length;
+  const target=cur?cur.ex.sets*(cur.ex.unilateral?2:1):0;
+  const doneHere=cur?cur.logged.length>=target:false;
+  const ni=nextUndoneIdx();
+  bar.style.display='block';
+  bar.innerHTML=`<div class="rt">今日のトレーニング（AI自動）・${doneCnt} / ${n} 種目 完了</div>
+    <div class="rn">${esc(cur?cur.ex.name:'')}</div>
+    <div class="rprog"><div style="width:${Math.round((doneCnt/n)*100)}%"></div></div>
+    ${ni>=0?`<div class="rt" style="margin-top:6px">残り： ${runner.items.filter((x,ix)=>exProgress(x)<2&&ix!==runner.idx).map(x=>esc(x.name)).join(' / ')}</div>`
+           :`<div class="rt" style="margin-top:6px">残りはこの種目だけです</div>`}
+    <button class="btn ghost sm" style="width:100%;margin-top:8px" onclick="openRunPicker()">別の種目に切り替える（順番は自由）</button>`;
+  if(fb) fb.textContent=(doneCnt>=n)?'今日のトレーニングを終える 🎉':(doneHere?'次の種目を選ぶ ▶':'この種目をやめて次を選ぶ');
+}
+
+/* ================= 起動 ================= */
+buildRPE(); renderHome(); renderSyncUI(); renderSettingsUI();
+setSyncStatus('起動時に同期中…'); syncNow();
+
+</script>
+</body>
+</html>
